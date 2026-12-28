@@ -1,0 +1,69 @@
+\documentclass[Main.tex]{subfiles}
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={(current page.south east)},x={(current page.south west)},y={(current page.north east)}]
+    %\filldraw[fami!40,line width=15pt] (1,0.8) |- (0.4,1) -- cycle;
+    %\fill[fami] (1,0.8) |- (0.4,1) -- cycle;
+    \draw[gray,line width=6pt,line cap=round] (0.00,0.45) -- (0.3,0.15);
+    \draw[orange,line width=6pt,line cap=round] (0.42,0.00) -- (0.1,0.32);
+    \fill[Fami] (0,0.4) |- (0.4,0) -- cycle;
+    \fill[fami] (0,0.35) |- (0.35,0) -- cycle;
+  \end{scope}
+  
+  
+
+  \begin{scope}[shift={(current page.north east)},xshift=-6.5cm,yshift=-7.5cm]
+    \begin{scope}
+      \clip (30:5.5cm) -- (90:5.5cm) -- (150:5.5cm) -- (210:5.5cm) -- (270:5.5cm) -- (330:5.5cm) -- cycle;
+      \node[anchor=center,inner sep=0pt] at (0,0) {\includegraphics[width=12.3cm]{Anh/cover_mvn_3d.png}};
+    \end{scope}
+    \draw[fami,line width=7pt,line join=miter]
+      (30:5.5cm) -- (90:5.5cm) -- (150:5.5cm) -- (210:5.5cm) -- (270:5.5cm) -- (330:5.5cm) -- cycle;
+  \end{scope}
+  
+   
+
+  \begin{scope}
+    \node[anchor=west,xshift=2cm,yshift=-2cm] at (current page.west) {
+      \begin{minipage}{0.8\textwidth}
+        {\fontsize{50}{60}\bfseries\color{fami} BÁO CÁO \\[14pt] CUỐI KỲ}\\[2em]
+        {\huge\color{black!70} Phân phối chuẩn \\ nhiều chiều}\\
+        {\Large\color{black!70} Lớp: \textbf{\ClassCode}\\[0.2cm]
+        Giảng viên hướng dẫn: \par \textbf{ThS. Lê Xuân Lý}\\[1cm]}
+      \end{minipage}
+    };
+    \node[anchor=south west,xshift=2cm,yshift=0.3cm,align=right] at (current page.south west) {
+      \large\textbf{Nhóm 9:}\\[3mm]
+      {\small \begin{tabular}{@{\hspace{1.5em}} l @{\hspace{2em}} l @{}}
+        \textbf{Bùi Trần Hà Bình}    & 20237304  \\[1pt]
+        \textbf{Nguyễn Vũ Quang Anh} & 202418836 \\[1pt]
+        \textbf{Nguyễn Hải Đăng}     & 202418863 \\[1pt]
+        \textbf{Lê Hoàng Dũng}       & 202418879 \\[1pt]
+        \textbf{Đỗ Trung Hiếu}       & 202418899 \\[1pt]
+        \textbf{Phạm Minh Khánh}     & 202418924 \\[1pt]
+        \textbf{Tống Ngọc Kiên}      & 202418928 \\[1pt]
+        \textbf{Hoàng Anh Quân}      & 202418969 \\[1pt]
+        \textbf{Hoàng Nguyên Vũ}     & 202419020 \\
+      \end{tabular}} \\[5mm]
+      \large Hà Nội, 2027
+    };
+  \end{scope}
+  
+  \iffalse
+
+  \node[anchor=north west,xshift=0.5cm,yshift=-0.2cm] at (current page.north west) {
+    \includegraphics[scale=0.28]{Anh/2. BVP-Logo BK-RGB}
+  };
+  
+  \fi 
+  
+  \node[anchor=north west,xshift=1cm,yshift=0.3cm] at (current page.north west) {
+  	\includegraphics[scale=1.5]{Anh/khoa_toan_tin_logo_dvi.pdf}
+  };
+\end{tikzpicture}
+\end{titlepage}
+\cleardoublepage
+\end{document}

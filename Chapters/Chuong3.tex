@@ -1,0 +1,286 @@
+\documentclass[../Main.tex]{subfiles}
+\begin{document}
+
+% =========================================================
+\section{\texorpdfstring{Phân phối mẫu của $\overline{\mathbf{X}}$ và $\mathbf{S}$}{Phân phối mẫu của Xbar và S}}
+\label{sec:ch3-sampling}
+
+Giả sử $\mathbf{X}_1, \mathbf{X}_2, \ldots, \mathbf{X}_n$ là mẫu ngẫu nhiên kích thước $n$ lấy từ tổng thể chuẩn nhiều chiều $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$. Trong trường hợp một chiều ($p=1$), ta đã biết ba kết quả cơ bản sau \cites[Sec.~4.4]{JW}[Sec.~3.6.3]{Hogg}[Sec.~7.8.2]{Ross}:
+\begin{itemize}
+    \item $\overline{X} \sim N\left(\mu, \frac{\sigma^2}{n}\right)$;
+    \item $(n-1)s^2 = \sum_{j=1}^n (X_j - \overline{X})^2 \sim \sigma^2 \chi_{n-1}^2 = \sum_{j=1}^{n-1} (\sigma Z_j)^2$, trong đó $Z_1, \ldots, Z_{n-1}$ độc lập và cùng tuân theo phân phối $N(0, 1)$;
+    \item $\overline{X}$ độc lập với $s^2$.
+\end{itemize}
+Mở rộng các kết quả này sang không gian $p$ chiều dẫn đến phân phối Wishart.
+
+\begin{definition}[Phân phối Wishart {\cites{Wishart}[Sec.~4.4]{JW}}]\label{def:ch3-wishart}
+Phân phối mẫu của ma trận hiệp phương sai mẫu được gọi là phân phối Wishart. Phân phối này được định nghĩa thông qua tổng các tích ngoài của những vector ngẫu nhiên chuẩn nhiều chiều độc lập:
+\begin{align*}
+    W_m(\cdot \mid \boldsymbol{\Sigma})
+    &= \text{Phân phối Wishart với } m \text{ bậc tự do} \\
+    &= \text{Phân phối của } \sum_{j=1}^m \mathbf{Z}_j \mathbf{Z}_j',
+\end{align*}
+trong đó $\mathbf{Z}_1, \ldots, \mathbf{Z}_m$ là các vector ngẫu nhiên độc lập và cùng tuân theo phân phối $N_p(\mathbf{0}, \boldsymbol{\Sigma})$.
+\end{definition}
+
+Với định nghĩa phân phối Wishart, mệnh đề sau tổng hợp ba tính chất phân phối mẫu cơ bản của $\overline{\mathbf{X}}$ và $\mathbf{S}$ khi lấy mẫu từ tổng thể chuẩn nhiều chiều.
+
+\begin{proposition}\label{prop:ch3-main}
+(\cites[Sec.~4.4]{JW}[Sec.~3.3]{Anderson}) Cho $\mathbf{X}_1, \mathbf{X}_2, \ldots, \mathbf{X}_n$ là mẫu ngẫu nhiên kích thước $n$ từ tổng thể $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$. Khi đó:
+\begin{enumerate}
+    \item $\overline{\mathbf{X}} \sim N_p\left(\boldsymbol{\mu}, \frac{1}{n}\boldsymbol{\Sigma}\right)$.
+    \item $(n-1)\mathbf{S} \sim W_{n-1}(\cdot \mid \boldsymbol{\Sigma})$.
+    \item $\overline{\mathbf{X}}$ và $\mathbf{S}$ độc lập với nhau.
+\end{enumerate}
+\end{proposition}
+
+Để chứng minh Mệnh đề~\ref{prop:ch3-main}, ta sử dụng hai kết quả bổ trợ sau.
+
+\begin{theorem}[Định lý Cochran đa biến, {\normalfont\cite[Theorem~7.4.1]{Anderson}}]\label{thm:ch3-cochran}
+Giả sử $\mathbf{P}$ là ma trận đối xứng lũy đẳng kích thước $n \times n$ ($\mathbf{P}^2 = \mathbf{P}$) có hạng $r$. Cho ma trận $\mathbf{X}$ kích thước $n \times p$ có các hàng là các vector ngẫu nhiên độc lập, cùng tuân theo $N_p(\mathbf{0}, \boldsymbol{\Sigma})$ với $\rank(\boldsymbol{\Sigma}) = p$. Khi đó:
+\begin{enumerate}
+    \item $\mathbf{X}'\mathbf{P}\mathbf{X} \sim W_r(\cdot \mid \boldsymbol{\Sigma})$.
+    \item $\mathbf{X}'(\mathbf{I}_n - \mathbf{P})\mathbf{X} \sim W_{n-r}(\cdot \mid \boldsymbol{\Sigma})$.
+    \item $\mathbf{X}'\mathbf{P}\mathbf{X}$ và $\mathbf{X}'(\mathbf{I}_n - \mathbf{P})\mathbf{X}$ độc lập với nhau.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Bất đẳng thức về hạng ma trận, {\normalfont\cite[(0.4.5.1)]{HornJohnson}}]\label{thm:ch3-rank}
+Cho hai ma trận $\mathbf{A}, \mathbf{B}$ cùng kích thước $m \times n$. Khi đó:
+\[
+    |\rank(\mathbf{A}) - \rank(\mathbf{B})| \le \rank(\mathbf{A}+\mathbf{B}) \le \rank(\mathbf{A}) + \rank(\mathbf{B}).
+\]
+\end{theorem}
+
+\begin{proof}[Chứng minh Mệnh đề~\ref{prop:ch3-main}]\leavevmode
+\begin{enumerate}
+    \item Vì các quan sát $\mathbf{X}_1, \ldots, \mathbf{X}_n$ độc lập và cùng tuân theo phân phối chuẩn nhiều chiều $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$, trung bình mẫu $\overline{\mathbf{X}}$ là một tổ hợp tuyến tính của các quan sát:
+    \[
+        \overline{\mathbf{X}} = \frac{1}{n}\sum_{j=1}^n \mathbf{X}_j = \sum_{j=1}^n \frac{1}{n}\mathbf{X}_j.
+    \]
+    Áp dụng Kết quả~\ref{res:4.8} cho tổ hợp tuyến tính các vector ngẫu nhiên chuẩn độc lập, $\overline{\mathbf{X}}$ có phân phối chuẩn nhiều chiều với:
+    \begin{align*}
+        E[\overline{\mathbf{X}}] &= \sum_{j=1}^n \frac{1}{n}\boldsymbol{\mu} = \boldsymbol{\mu}, \\
+        \Cov(\overline{\mathbf{X}}) &= \sum_{j=1}^n \left(\frac{1}{n}\right)^2 \boldsymbol{\Sigma} = \frac{n}{n^2}\boldsymbol{\Sigma} = \frac{1}{n}\boldsymbol{\Sigma}.
+    \end{align*}
+    Từ đó, ta kết luận $\overline{\mathbf{X}} \sim N_p\left(\boldsymbol{\mu}, \frac{1}{n}\boldsymbol{\Sigma}\right)$.
+
+    \item Xét $\mathbf{H} = \mathbf{I}_n - \frac{1}{n}\mathbf{J}_n$, trong đó $\mathbf{I}_n$ là ma trận đơn vị và $\mathbf{J}_n$ là ma trận $n \times n$ có tất cả các phần tử bằng $1$. Dễ thấy $\rank(\mathbf{I}_n) = n$ và $\rank(\mathbf{J}_n) = 1$. Theo Định lý~\ref{thm:ch3-rank}:
+    \begin{align*}
+        \rank(\mathbf{H})
+        &= \rank\!\left(\mathbf{I}_n - \frac{1}{n}\mathbf{J}_n\right)
+         = \rank\!\left(\mathbf{I}_n + \left(-\frac{1}{n}\mathbf{J}_n\right)\right) \\
+        &\ge \left|\rank(\mathbf{I}_n) - \rank\!\left(-\frac{1}{n}\mathbf{J}_n\right)\right|
+         = |n - 1| = n - 1.
+    \end{align*}
+    Mặt khác, xét $\mathbf{1} = [1, 1, \ldots, 1]_{1 \times n}'$. Tính toán trực tiếp cho thấy:
+    \[
+        \mathbf{I}_n \mathbf{1} = \frac{1}{n}\mathbf{J}_n \mathbf{1},
+        \qquad \text{hay} \qquad
+        \left(\mathbf{I}_n - \frac{1}{n}\mathbf{J}_n\right)\mathbf{1} = \mathbf{0} = 0\,\mathbf{1}.
+    \]
+    Vậy $0$ là một trị riêng của $\mathbf{H}$ nên $|\mathbf{H}| = 0$, do đó $\rank(\mathbf{H}) \le n - 1$. Ta kết luận $\rank(\mathbf{H}) = n - 1$.
+
+    Khi đó:
+    \begin{align*}
+        \mathbf{H}^2
+        &= \left(\mathbf{I}_n - \frac{1}{n}\mathbf{J}_n\right)^2
+         = \mathbf{I}_n^2 - \frac{1}{n}\mathbf{I}_n\mathbf{J}_n - \frac{1}{n}\mathbf{J}_n\mathbf{I}_n + \frac{1}{n^2}\mathbf{J}_n^2 \\
+        &= \mathbf{I}_n - \frac{2}{n}\mathbf{J}_n + \frac{1}{n}\mathbf{J}_n
+         = \mathbf{I}_n - \frac{1}{n}\mathbf{J}_n = \mathbf{H}.
+    \end{align*}
+    Do đó $\mathbf{H}$ là ma trận đối xứng lũy đẳng. Gọi $\mathbf{X}$ là ma trận $n \times p$ có các hàng là $\mathbf{X}_1', \ldots, \mathbf{X}_n'$. Do $\mathbf{H}\mathbf{1} = \mathbf{0}$ nên $\mathbf{H}(\mathbf{X} - \mathbf{1}\boldsymbol{\mu}') = \mathbf{H}\mathbf{X}$. Áp dụng Định lý~\ref{thm:ch3-cochran} cho $\mathbf{X} - \mathbf{1}\boldsymbol{\mu}'$ và $\mathbf{H}$, ta có:
+    \[
+        \mathbf{X}'\mathbf{H}\mathbf{X} = (\mathbf{X} - \mathbf{1}\boldsymbol{\mu}')'\mathbf{H}(\mathbf{X} - \mathbf{1}\boldsymbol{\mu}') \sim W_{n-1}(\cdot \mid \boldsymbol{\Sigma}).
+    \]
+    Vì $\mathbf{H}$ là ma trận đối xứng lũy đẳng, biến đổi trực tiếp thu được:
+    \begin{align*}
+        \mathbf{X}'\mathbf{H}\mathbf{X}
+        &= \mathbf{X}'\mathbf{H}\mathbf{H}\mathbf{X} = (\mathbf{H}\mathbf{X})'(\mathbf{H}\mathbf{X}) \\
+        &= \begin{bmatrix} \mathbf{X}_1 - \overline{\mathbf{X}} & \mathbf{X}_2 - \overline{\mathbf{X}} & \cdots & \mathbf{X}_n - \overline{\mathbf{X}} \end{bmatrix}
+           \begin{bmatrix} (\mathbf{X}_1 - \overline{\mathbf{X}})' \\ (\mathbf{X}_2 - \overline{\mathbf{X}})' \\ \vdots \\ (\mathbf{X}_n - \overline{\mathbf{X}})' \end{bmatrix} \\
+        &= \sum_{j=1}^n (\mathbf{X}_j - \overline{\mathbf{X}})(\mathbf{X}_j - \overline{\mathbf{X}})' = (n-1)\mathbf{S}.
+    \end{align*}
+    Vậy $(n-1)\mathbf{S} \sim W_{n-1}(\cdot \mid \boldsymbol{\Sigma})$.
+
+    \item Vì các $\mathbf{X}_i$ độc lập nên $\Cov(\mathbf{X}_i, \mathbf{X}_j) = \mathbf{0}$ với mọi $i \ne j$. Ta có:
+    \begin{align*}
+        \Cov(\overline{\mathbf{X}}, \mathbf{X}_i - \overline{\mathbf{X}})
+        &= \Cov(\overline{\mathbf{X}}, \mathbf{X}_i) - \Cov(\overline{\mathbf{X}}, \overline{\mathbf{X}}) \\
+        &= \frac{1}{n}\boldsymbol{\Sigma} - \frac{1}{n}\Cov(\mathbf{X}_i, \mathbf{X}_i)
+         = \frac{1}{n}\boldsymbol{\Sigma} - \frac{1}{n}\boldsymbol{\Sigma} = \mathbf{0}.
+    \end{align*}
+    Vì $\overline{\mathbf{X}}$ và các $\mathbf{X}_i - \overline{\mathbf{X}}$ đều là tổ hợp tuyến tính của các $\mathbf{X}_i$, nên vector:
+    \[
+        \mathbf{Y} = \begin{bmatrix} \overline{\mathbf{X}} \\ \mathbf{D} \end{bmatrix}, \qquad \text{với }
+        \mathbf{D} = \begin{bmatrix} \mathbf{X}_1 - \overline{\mathbf{X}} \\ \mathbf{X}_2 - \overline{\mathbf{X}} \\ \vdots \\ \mathbf{X}_n - \overline{\mathbf{X}} \end{bmatrix},
+    \]
+    cũng có phân phối chuẩn nhiều chiều theo Kết quả~\ref{res:4.3}. Khi đó:
+    \[
+        \Cov(\mathbf{Y}) = \begin{bmatrix}
+            \Cov(\overline{\mathbf{X}}) & \Cov(\overline{\mathbf{X}}, \mathbf{D}) \\
+            \Cov(\mathbf{D}, \overline{\mathbf{X}}) & \Cov(\mathbf{D})
+        \end{bmatrix},
+    \]
+    trong đó:
+    \begin{align*}
+        \Cov(\overline{\mathbf{X}}, \mathbf{D})
+        &= \begin{bmatrix}
+            \Cov(\overline{\mathbf{X}}, \mathbf{X}_1 - \overline{\mathbf{X}}) &
+            \cdots &
+            \Cov(\overline{\mathbf{X}}, \mathbf{X}_n - \overline{\mathbf{X}})
+          \end{bmatrix} \\
+        &= \mathbf{0}.
+    \end{align*}
+    Theo Kết quả~\ref{res:4.5}\ref{res:4.5b}, $\overline{\mathbf{X}}$ và $\mathbf{D}$ độc lập. Vì $(n-1)\mathbf{S} = \sum_{i=1}^n (\mathbf{X}_i - \overline{\mathbf{X}})(\mathbf{X}_i - \overline{\mathbf{X}})'$ là một hàm của $\mathbf{D}$, suy ra $\overline{\mathbf{X}}$ và $\mathbf{S}$ cũng độc lập.\qedhere
+\end{enumerate}
+\end{proof}
+
+Trong thực hành, khi $\boldsymbol{\Sigma}$ chưa biết, phân phối của $\overline{\mathbf{X}}$ chưa thể dùng trực tiếp để suy luận về $\boldsymbol{\mu}$. Việc $\mathbf{S}$ độc lập với $\overline{\mathbf{X}}$ và có phân phối không phụ thuộc vào $\boldsymbol{\mu}$ cho phép xây dựng các thống kê suy luận cho $\boldsymbol{\mu}$, tiêu biểu là thống kê $T^2$ Hotelling cho kiểm định giả thuyết và miền tin cậy đồng thời \cites{Hotelling}[Ch.~5]{Anderson}[Ch.~5]{JW}.
+
+% =========================================================
+\section{Các tính chất của phân phối Wishart}
+\label{sec:ch3-wishart}
+
+\begin{property}[Tính cộng {\cites[Sec.~4.4]{JW}[Sec.~7.3]{Anderson}}]\label{prop:ch3-add}
+Nếu $\mathbf{A}_1 \sim W_{m_1}(\cdot \mid \boldsymbol{\Sigma})$ và $\mathbf{A}_2 \sim W_{m_2}(\cdot \mid \boldsymbol{\Sigma})$ độc lập với nhau, thì:
+\[
+    \mathbf{A}_1 + \mathbf{A}_2 \sim W_{m_1+m_2}(\cdot \mid \boldsymbol{\Sigma}).
+\]
+\end{property}
+
+\begin{proof}
+Theo Định nghĩa~\ref{def:ch3-wishart}, ta có thể viết $\mathbf{A}_1 = \sum_{j=1}^{m_1} \mathbf{Z}_j \mathbf{Z}_j'$ và $\mathbf{A}_2 = \sum_{j=m_1+1}^{m_1+m_2} \mathbf{Z}_j \mathbf{Z}_j'$, trong đó các vector $\mathbf{Z}_j$ độc lập và cùng tuân theo phân phối chuẩn nhiều chiều $N_p(\mathbf{0}, \boldsymbol{\Sigma})$. Do đó, tổng hai ma trận là:
+\[
+    \mathbf{A}_1 + \mathbf{A}_2 = \sum_{j=1}^{m_1+m_2} \mathbf{Z}_j \mathbf{Z}_j' \sim W_{m_1+m_2}(\cdot \mid \boldsymbol{\Sigma}),
+\]
+đúng theo định nghĩa của phân phối Wishart với $m_1 + m_2$ bậc tự do.
+\end{proof}
+
+\begin{property}[Phép biến đổi tuyến tính {\cites[Sec.~4.4]{JW}[Sec.~7.3]{Anderson}}]\label{prop:ch3-linear}
+Nếu $\mathbf{A} \sim W_m(\cdot \mid \boldsymbol{\Sigma})$ và $\mathbf{C}$ là ma trận hằng kích thước $q \times p$, thì:
+\[
+    \mathbf{C}\mathbf{A}\mathbf{C}' \sim W_m(\cdot \mid \mathbf{C}\boldsymbol{\Sigma}\mathbf{C}').
+\]
+\end{property}
+
+\begin{proof}
+Vì $\mathbf{A} \sim W_m(\cdot \mid \boldsymbol{\Sigma})$, ta có thể biểu diễn $\mathbf{A} = \sum_{j=1}^m \mathbf{Z}_j \mathbf{Z}_j'$, trong đó các vector $\mathbf{Z}_j$ độc lập và cùng tuân theo $N_p(\mathbf{0}, \boldsymbol{\Sigma})$. Thực hiện phép biến đổi với ma trận $\mathbf{C}$, ta có:
+\[
+    \mathbf{C}\mathbf{A}\mathbf{C}'
+    = \mathbf{C}\left(\sum_{j=1}^m \mathbf{Z}_j \mathbf{Z}_j'\right)\mathbf{C}'
+    = \sum_{j=1}^m \mathbf{C}\mathbf{Z}_j \mathbf{Z}_j' \mathbf{C}'
+    = \sum_{j=1}^m (\mathbf{C}\mathbf{Z}_j)(\mathbf{C}\mathbf{Z}_j)'.
+\]
+Theo Kết quả~\ref{res:4.3}, vì các $\mathbf{Z}_j \sim N_p(\mathbf{0}, \boldsymbol{\Sigma})$ độc lập nên các vector biến đổi tuyến tính $\mathbf{C}\mathbf{Z}_j \sim N_q(\mathbf{0}, \mathbf{C}\boldsymbol{\Sigma}\mathbf{C}')$ cũng độc lập. Suy ra $\mathbf{C}\mathbf{A}\mathbf{C}'$ là tổng của $m$ tích ngoài từ các vector ngẫu nhiên độc lập cùng tuân theo phân phối $N_q(\mathbf{0}, \mathbf{C}\boldsymbol{\Sigma}\mathbf{C}')$. Do đó:
+\[
+    \mathbf{C}\mathbf{A}\mathbf{C}' \sim W_m(\cdot \mid \mathbf{C}\boldsymbol{\Sigma}\mathbf{C}').\qedhere
+\]
+\end{proof}
+
+\begin{property}[Hàm mật độ xác suất {\cites[Sec.~4.4]{JW}{Wishart}}]\label{prop:ch3-density}
+Cho $n > p$ và ma trận ngẫu nhiên xác định dương $\mathbf{A}_{p\times p} \sim W_{n-1}(\cdot \mid \boldsymbol{\Sigma})$. Hàm mật độ xác suất của $\mathbf{A}$ là:
+\begin{equation}\label{eq:ch3-wishartpdf}
+    \omega_{n-1}(\mathbf{A} \mid \boldsymbol{\Sigma})
+    = \frac{|\mathbf{A}|^{\frac{n-p-2}{2}} \exp\left\{-\frac{1}{2}\tr(\mathbf{A}\boldsymbol{\Sigma}^{-1})\right\}}
+    {2^{\frac{p(n-1)}{2}} \pi^{\frac{p(p-1)}{4}} |\boldsymbol{\Sigma}|^{\frac{n-1}{2}} \prod_{i=1}^p \Gamma\!\left(\frac{n-i}{2}\right)},
+\end{equation}
+trong đó $\Gamma(z) = \int_0^\infty x^{z-1}e^{-x}\,dx$ là hàm Gamma.
+\end{property}
+
+\begin{proof}[Phác thảo chứng minh]
+Trước hết xét $\boldsymbol{\Sigma} = \mathbf{I}_p$ và $\mathbf{A}_0 = \sum_{j=1}^{n-1}\mathbf{Z}_j\mathbf{Z}_j'$ với $\mathbf{Z}_j \sim N_p(\mathbf{0}, \mathbf{I}_p)$ độc lập (xem \cite[Sec.~7.2; Appendix~A.5]{Anderson}). Biểu diễn ma trận ghép theo hàng:
+\[
+    \begin{bmatrix} \mathbf{Z}_1 & \mathbf{Z}_2 & \cdots & \mathbf{Z}_{n-1} \end{bmatrix}
+    = \begin{bmatrix} \mathbf{v}_1' \\ \mathbf{v}_2' \\ \vdots \\ \mathbf{v}_p' \end{bmatrix},
+\]
+khi đó các vector $\mathbf{v}_1, \ldots, \mathbf{v}_p$ độc lập, cùng tuân theo $N_{n-1}(\mathbf{0}, \mathbf{I}_{n-1})$ và ma trận $\mathbf{A}_0 = (a_{ij}^{(0)})$ có các phần tử $a_{ij}^{(0)} = \mathbf{v}_i'\mathbf{v}_j$. Thực hiện trực giao hóa Gram--Schmidt:
+\[
+    \mathbf{w}_1 = \mathbf{v}_1, \qquad
+    \mathbf{w}_i = \mathbf{v}_i - \sum_{j=1}^{i-1}\mathbf{w}_j \frac{\mathbf{w}_j'\mathbf{v}_i}{\mathbf{w}_j'\mathbf{w}_j}, \quad i = 2, \ldots, p.
+\]
+Đặt $t_{ii} = \|\mathbf{w}_i\|$ ($i=1,\ldots,p$) và $t_{ij} = \frac{\mathbf{v}_i'\mathbf{w}_j}{\|\mathbf{w}_j\|}$ ($1 \le j < i \le p$), thì $\mathbf{A}_0 = \mathbf{T}\mathbf{T}'$ với $\mathbf{T}=(t_{ij})$ là ma trận tam giác dưới. Các biến $t_{i1}, \ldots, t_{i,i-1}$ và $t_{ii}^2$ độc lập với nhau; $t_{ij} \sim N(0,1)$ với $i > j$, còn $t_{ii}^2 \sim \chi^2_{n-i}$ (theo Kết quả~\ref{res:4.7}). Nhân các mật độ biên của phân phối chuẩn tắc và phân phối $\chi^2$, ta thu được mật độ đồng thời của $\mathbf{T}$:
+\begin{equation}\label{eq:ch3-Tpdf}
+    \frac{\prod_{i=1}^p t_{ii}^{n-i-1}\exp\left(-\frac{1}{2}\sum_{i=1}^p \sum_{j=1}^i t_{ij}^2\right)}{2^{\frac{p(n-3)}{2}} \pi^{\frac{p(p-1)}{4}} \prod_{i=1}^p \Gamma\!\left(\frac{n-i}{2}\right)}.
+\end{equation}
+
+Với $\boldsymbol{\Sigma}$ tổng quát, xét phân rã Cholesky $\boldsymbol{\Sigma} = \mathbf{C}\mathbf{C}'$ ($\mathbf{C}$ tam giác dưới có đường chéo dương) và đặt $\mathbf{T}^* = \mathbf{C}\mathbf{T}$, suy ra $\mathbf{A} = \mathbf{T}^*(\mathbf{T}^*)' = \mathbf{C}\mathbf{A}_0\mathbf{C}'$. Phép biến đổi tuyến tính $t^*_{ij} = \sum_{k=j}^i c_{ik}t_{kj}$ ($i \ge j$; với $i < j$ thì $t_{ij}^* = 0$) viết dưới dạng ma trận tam giác dưới:
+\[
+    \begin{bmatrix}
+        t_{11}^* \\ t_{21}^* \\ t_{22}^* \\ \vdots \\ t_{p1}^* \\ \vdots \\ t_{pp}^*
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        c_{11} & 0      & 0      & \cdots & 0      & \cdots & 0 \\
+        \times & c_{22} & 0      & \cdots & 0      & \cdots & 0 \\
+        \times & \times & c_{22} & \cdots & 0      & \cdots & 0 \\
+        \vdots & \vdots & \vdots & \ddots & \vdots &        & \vdots \\
+        \times & \times & \times & \cdots & c_{pp} & \cdots & 0 \\
+        \vdots & \vdots & \vdots &        & \vdots & \ddots & \vdots \\
+        \times & \times & \times & \cdots & \times & \cdots & c_{pp}
+    \end{bmatrix}
+    \begin{bmatrix}
+        t_{11} \\ t_{21} \\ t_{22} \\ \vdots \\ t_{p1} \\ \vdots \\ t_{pp}
+    \end{bmatrix},
+\]
+trong đó mỗi $c_{ii}$ xuất hiện $i$ lần trên đường chéo chính. Jacobian cho biết phần tử thể tích thay đổi bao nhiêu lần khi chuyển các phần tử tự do của $\mathbf{T}$ sang $\mathbf{T}^*$; vì đang đổi mật độ từ $\mathbf{T}$ sang $\mathbf{T}^*$, ta dùng định thức Jacobian của phép biến đổi ngược $\left|\frac{\partial\mathbf{T}}{\partial\mathbf{T}^*}\right|$. Do ma trận đạo hàm của $\mathbf{T} \mapsto \mathbf{T}^*$ là tam giác dưới có định thức $\prod_{i=1}^p c_{ii}^i$, suy ra $\left|\frac{\partial\mathbf{T}}{\partial\mathbf{T}^*}\right| = \prod_{i=1}^p c_{ii}^{-i}$. Ngoài ra, $t_{ii} = t_{ii}^*/c_{ii}$, $\prod_{i=1}^p c_{ii}^2 = |\mathbf{C}||\mathbf{C}'| = |\boldsymbol{\Sigma}|$, nên:
+\begin{align*}
+    \left(\prod_{i=1}^p t_{ii}^{n-i-1}\right)\left|\frac{\partial\mathbf{T}}{\partial\mathbf{T}^*}\right|
+    &= \prod_{i=1}^p (t_{ii}^*)^{n-i-1} c_{ii}^{-(n-i-1)-i} \\
+    &= \prod_{i=1}^p (t_{ii}^*)^{n-i-1} \cdot \left(\prod_{i=1}^p c_{ii}^2\right)^{-\frac{n-1}{2}}
+     = \frac{\prod_{i=1}^p (t_{ii}^*)^{n-i-1}}{|\boldsymbol{\Sigma}|^{\frac{n-1}{2}}}.
+\end{align*}
+Sử dụng tính chất hoán vị vòng của vết \cite[Result~2A.12]{JW} và $\boldsymbol{\Sigma}^{-1} = (\mathbf{C}\mathbf{C}')^{-1} = (\mathbf{C}')^{-1}\mathbf{C}^{-1}$, phần mũ biến đổi thành:
+\begin{align*}
+    \sum_{i=1}^p \sum_{j=1}^i t_{ij}^2
+    &= \tr(\mathbf{T}\mathbf{T}')
+     = \tr\big(\mathbf{C}^{-1}\mathbf{T}^*(\mathbf{T}^*)'(\mathbf{C}^{-1})'\big) \\
+    &= \tr\big(\mathbf{T}^*(\mathbf{T}^*)'(\mathbf{C}')^{-1}\mathbf{C}^{-1}\big)
+     = \tr\big(\mathbf{T}^*(\mathbf{T}^*)'\boldsymbol{\Sigma}^{-1}\big).
+\end{align*}
+Thay vào \eqref{eq:ch3-Tpdf}, hàm mật độ theo $\mathbf{T}^*$ có dạng:
+\begin{equation}\label{eq:ch3-Tstarpdf}
+    \frac{\prod_{i=1}^p (t_{ii}^*)^{n-i-1} \exp\left\{-\frac{1}{2}\tr\big(\boldsymbol{\Sigma}^{-1}\mathbf{T}^*(\mathbf{T}^*)'\big)\right\}}
+    {2^{\frac{p(n-3)}{2}} \pi^{\frac{p(p-1)}{4}} |\boldsymbol{\Sigma}|^{\frac{n-1}{2}} \prod_{i=1}^p \Gamma\!\left(\frac{n-i}{2}\right)}.
+\end{equation}
+Cuối cùng, biểu diễn $a_{hi} = \sum_{j=1}^i t_{hj}^* t_{ij}^*$ ($h \ge i$) có Jacobian $\left|\frac{\partial\mathbf{A}}{\partial\mathbf{T}^*}\right| = 2^p \prod_{i=1}^p (t_{ii}^*)^{p+1-i}$. Nhân mật độ \eqref{eq:ch3-Tstarpdf} với nghịch đảo Jacobian này và rút gọn số mũ:
+\begin{align*}
+    \frac{\prod_{i=1}^p (t_{ii}^*)^{n-i-1}}{\prod_{i=1}^p (t_{ii}^*)^{p+1-i}}
+    &= \prod_{i=1}^p (t_{ii}^*)^{n-p-2}
+     = |\mathbf{A}|^{\frac{n-p-2}{2}}, \\
+    2^{\frac{p(n-3)}{2}} \cdot 2^p
+    &= 2^{\frac{p(n-1)}{2}},
+\end{align*}
+(do $|\mathbf{A}| = |\mathbf{T}^*|^2 = \prod_{i=1}^p (t_{ii}^*)^2$), ta thu được công thức mật độ Wishart \eqref{eq:ch3-wishartpdf}.
+\end{proof}
+
+% =========================================================
+\begin{baitap}{4.21 (a)--(c) \cite[Exercise~4.21]{JW}}\label{bt:421abc}
+
+Cho $\mathbf{X}_1, \ldots, \mathbf{X}_{60}$ là mẫu ngẫu nhiên kích thước $n=60$ lấy từ phân phối chuẩn bốn chiều $N_4(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với $|\boldsymbol{\Sigma}| > 0$. Hãy xác định hoàn toàn phân phối của từng đại lượng sau:
+\begin{enumerate}[label=(\alph*)]
+    \item\label{bt:421a} $\overline{\mathbf{X}}$;
+    \item\label{bt:421b} $(\mathbf{X}_1 - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X}_1 - \boldsymbol{\mu})$;
+    \item\label{bt:421c} $60(\overline{\mathbf{X}} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu})$.
+\end{enumerate}
+
+\noindent\textbf{Lời giải.}
+\begin{enumerate}[label=(\alph*)]
+    \item Theo Mệnh đề~\ref{prop:ch3-main} (hoặc Kết quả~\ref{res:4.8}), với $n=60$ và $p=4$:
+    \[
+        \overline{\mathbf{X}} \sim N_4\left(\boldsymbol{\mu},\; \frac{1}{60}\boldsymbol{\Sigma}\right).
+    \]
+    \item Vì $\mathbf{X}_1 \sim N_4(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ và $|\boldsymbol{\Sigma}| > 0$, theo Kết quả~\ref{res:4.7}\ref{res:4.7a}:
+    \[
+        (\mathbf{X}_1 - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X}_1 - \boldsymbol{\mu}) \sim \chi_4^2.
+    \]
+    \item Từ câu~\ref{bt:421a}, $\overline{\mathbf{X}} \sim N_4\left(\boldsymbol{\mu}, \frac{1}{60}\boldsymbol{\Sigma}\right)$. Áp dụng Kết quả~\ref{res:4.7}\ref{res:4.7a} cho $\overline{\mathbf{X}}$ với ma trận hiệp phương sai $\frac{1}{60}\boldsymbol{\Sigma}$:
+    \[
+        (\overline{\mathbf{X}} - \boldsymbol{\mu})'\left(\frac{1}{60}\boldsymbol{\Sigma}\right)^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu})
+        = 60(\overline{\mathbf{X}} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu}) \sim \chi_4^2.
+    \]
+\end{enumerate}
+
+\end{baitap}
+
+\end{document}

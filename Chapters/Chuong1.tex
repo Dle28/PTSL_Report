@@ -1,0 +1,899 @@
+\documentclass[../Main.tex]{subfiles}
+\begin{document}
+
+% =========================================================
+\section{Giới thiệu chung về phân phối chuẩn nhiều chiều}
+\label{sec:ch1-gioithieu}
+
+Trên thực tế, hầu hết các kỹ thuật phân tích số liệu nhiều biến đều được xây dựng dựa trên giả thiết rằng dữ liệu quan sát được sinh ra từ một phân phối chuẩn nhiều chiều. Việc tổng quát hóa hàm mật độ chuẩn từ không gian một chiều sang không gian nhiều chiều đóng vai trò nền tảng trong thống kê nhiều biến. Mặc dù dữ liệu tổng thể thực tế hầu như không bao giờ tuân theo phân phối chuẩn nhiều chiều một cách tuyệt đối, hàm mật độ chuẩn vẫn cung cấp một xấp xỉ rất hữu ích cho phân phối của tổng thể thực \cite[Sec.~4.1]{JW}.
+
+Về mặt giải tích, phân phối chuẩn nhiều chiều dễ xử lý và cho phép thu được các kết quả biểu diễn tường minh, điều ít gặp ở các mô hình phân phối nhiều chiều khác. Tuy nhiên, xét trên phương diện thực hành, sự thuận tiện về mặt toán học tự nó chưa đủ giá trị nếu tách rời khỏi ứng dụng. Trong thực tế, phân phối chuẩn nhiều chiều tỏ ra hữu ích vì hai lý do cốt lõi:
+\begin{enumerate}
+    \item Trong một số trường hợp, phân phối chuẩn đóng vai trò là mô hình tổng thể thực thụ, phản ánh chính xác cơ chế sinh dữ liệu của nhiều hiện tượng tự nhiên và phép đo.
+    \item Nhờ hiệu ứng giới hạn trung tâm, phân phối lấy mẫu của nhiều thống kê nhiều biến luôn xấp xỉ phân phối chuẩn khi cỡ mẫu đủ lớn, bất kể dạng phân phối ban đầu của tổng thể gốc \cite{Hogg, Ross}.
+\end{enumerate}
+
+% =========================================================
+\section{Hàm mật độ phân phối chuẩn nhiều chiều}
+\label{sec:ch1-matdo}
+
+\subsection{Phân phối chuẩn một chiều}
+
+Trước hết, ta nhắc lại một số kiến thức cơ bản trong xác suất thống kê về hàm mật độ và phân phối chuẩn một chiều. Một biến ngẫu nhiên liên tục $X$ có \textbf{phân phối chuẩn một chiều} với kỳ vọng $\mu \in \mathbb{R}$ và phương sai $\sigma^2 > 0$, ký hiệu $X \sim N(\mu, \sigma^2)$, nếu hàm mật độ xác suất có dạng \cites[Sec.~4.2]{JW}[Sec.~5.4]{Ross}:
+\begin{equation}\label{eq:ch1-normal1d}
+    f(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right), \qquad -\infty < x < +\infty.
+\end{equation}
+Đồ thị của hàm mật độ \eqref{eq:ch1-normal1d} có dạng hình chuông, đối xứng qua $x = \mu$, nên kỳ vọng, trung vị và mode đều trùng nhau tại $\mu$ (Hình~\ref{fig:ch1-normal1d}). Các xác suất tích lũy quanh $\mu$ trong phạm vi $\pm \sigma$, $\pm 2\sigma$ và $\pm 3\sigma$ lần lượt là $68.27\%$, $95.45\%$ và $99.73\%$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.4cm,y=1.45cm,>=Stealth,line cap=round,line join=round]
+    % Trục tọa độ
+    \draw[->,thin,black!75] (-4.1,0) -- (4.2,0) node[below left=2pt,black] {$x$};
+    \draw[->,thin,black!75] (0,0) -- (0,2.15) node[left=2pt,black] {$f(x)$};
+
+    % Đường cong mật độ chuẩn (màu tím như hình mẫu)
+    \draw[<->,very thick,violet!80!black,smooth,samples=180,domain=-3.85:3.85]
+        plot (\x,{1.85*exp(-0.5*\x*\x)});
+
+    % Đường gióng nét đứt từ đường cong xuống các mức mũi tên dưới trục x
+    \foreach \x/\ybot in {-1/-0.55, 1/-0.55, -2/-1.00, 2/-1.00, -3/-1.45, 3/-1.45} {
+        \draw[densely dashed,blue!45!black,thin] (\x,{1.85*exp(-0.5*\x*\x)}) -- (\x,\ybot);
+    }
+
+    % Các điểm đánh dấu trên đường cong và trên trục hoành
+    \foreach \x in {-3,-2,-1,0,1,2,3} {
+        \fill[red!70!black] (\x,{1.85*exp(-0.5*\x*\x)}) circle (1.3pt);
+        \fill[red!70!black] (\x,0) circle (1.3pt);
+    }
+
+    % Nhãn mốc trên trục hoành (đặt lệch phải một chút cho các mốc âm/dương đỡ cắt đường gióng)
+    \node[below=2pt,fill=white,inner sep=1.2pt,font=\footnotesize] at (-3,0) {$\mu-3\sigma$};
+    \node[below=2pt,fill=white,inner sep=1.2pt,font=\footnotesize] at (-2,0) {$\mu-2\sigma$};
+    \node[below=2pt,fill=white,inner sep=1.2pt,font=\footnotesize] at (-1,0) {$\mu-\sigma$};
+    \node[below=2pt,font=\footnotesize] at (0,0) {$\mu$};
+    \node[below=2pt,fill=white,inner sep=1.2pt,font=\footnotesize] at (1,0) {$\mu+\sigma$};
+    \node[below=2pt,fill=white,inner sep=1.2pt,font=\footnotesize] at (2,0) {$\mu+2\sigma$};
+    \node[below=2pt,fill=white,inner sep=1.2pt,font=\footnotesize] at (3,0) {$\mu+3\sigma$};
+
+    % Ba khoảng xác suất 68.27%, 95.45%, 99.73%
+    \draw[<->,black!80,semithick] (-1,-0.50) -- (1,-0.50)
+        node[midway,fill=white,inner xsep=3pt,inner ysep=1pt,font=\footnotesize] {$68.27\%$};
+    \draw[<->,black!80,semithick] (-2,-0.95) -- (2,-0.95)
+        node[midway,fill=white,inner xsep=3pt,inner ysep=1pt,font=\footnotesize] {$95.45\%$};
+    \draw[<->,black!80,semithick] (-3,-1.40) -- (3,-1.40)
+        node[midway,fill=white,inner xsep=3pt,inner ysep=1pt,font=\footnotesize] {$99.73\%$};
+\end{tikzpicture}
+\caption{Đồ thị hàm mật độ phân phối chuẩn một chiều.}
+\label{fig:ch1-normal1d}
+\end{figure}
+
+Khi $\mu = 0$ và $\sigma = 1$, ta thu được biến ngẫu nhiên chuẩn tắc $Z \sim N(0,1)$ với hàm mật độ $\phi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$. Nếu $X \sim N(\mu, \sigma^2)$ thì phép chuẩn hóa $Z = \frac{X-\mu}{\sigma}$ tuân theo phân phối $N(0,1)$, và hàm phân phối tích lũy của $X$ được biểu diễn qua hàm $\Phi(z)$:
+\begin{equation}\label{eq:ch1-cdf1d}
+    F(x) = P(X \le x) = \Phi\left(\frac{x-\mu}{\sigma}\right), \qquad \Phi(z) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{z} e^{-t^2/2}\,dt,
+\end{equation}
+với tính chất đối xứng $\Phi(-z) = 1 - \Phi(z)$ và liên hệ với hàm Laplace $\Phi_0(z) = \frac{1}{\sqrt{2\pi}}\int_0^z e^{-t^2/2}\,dt$ qua $\Phi(z) = 0.5 + \Phi_0(z)$ khi $z \ge 0$.
+
+\subsection{Khoảng cách thống kê và hàm mật độ nhiều chiều}
+
+Phần mũ của hàm mật độ chuẩn một chiều \eqref{eq:ch1-normal1d} chứa đại lượng:
+\begin{equation}\label{eq:ch1-dist1d}
+    \frac{(x-\mu)^2}{\sigma^2} = (x-\mu)(\sigma^2)^{-1}(x-\mu),
+\end{equation}
+dùng để đo bình phương khoảng cách từ $x$ đến $\mu$ theo đơn vị độ lệch chuẩn. Khi mở rộng cho vector $\mathbf{x} \in \mathbb{R}^p$, khoảng cách Euclid thông thường $d_E^2(\mathbf{x},\boldsymbol{\mu}) = (\mathbf{x}-\boldsymbol{\mu})'(\mathbf{x}-\boldsymbol{\mu})$ xem mọi biến có vai trò như nhau, bỏ qua sự khác biệt về đơn vị đo và tương quan giữa các biến. Do đó, biểu thức \eqref{eq:ch1-dist1d} được tổng quát hóa bằng \textbf{bình phương khoảng cách thống kê} (còn gọi là \textit{bình phương khoảng cách tổng quát} trong \cite[Sec.~4.2]{JW}, hay \textit{bình phương khoảng cách Mahalanobis} theo \cites{Mahalanobis}{Anderson}):
+\begin{equation}\label{eq:ch1-mahalanobis}
+    d^2(\mathbf{x}, \boldsymbol{\mu}) = (\mathbf{x} - \boldsymbol{\mu})' \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu}),
+\end{equation}
+nhờ ma trận $\boldsymbol{\Sigma}^{-1}$ giúp chuẩn hóa độ lệch theo phương sai của từng biến và xét đến sự tương quan giữa các biến (bất biến khi thay đổi đơn vị đo).
+
+\begin{definition}[Phân phối chuẩn nhiều chiều {\cite{JW, Anderson}}]\label{def:ch1-mvn}
+Vector ngẫu nhiên $\mathbf{X} = [X_1, X_2, \dots, X_p]'$ tuân theo \textbf{phân phối chuẩn $p$ chiều} với vector kỳ vọng $\boldsymbol{\mu} = E(\mathbf{X}) \in \mathbb{R}^p$ và ma trận hiệp phương sai $\boldsymbol{\Sigma} = \Cov(\mathbf{X}) \in \mathbb{R}^{p\times p}$ đối xứng xác định dương ($\boldsymbol{\Sigma} \succ 0$), ký hiệu $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$, nếu hàm mật độ xác suất của $\mathbf{X}$ có dạng:
+\begin{equation}\label{eq:ch1-mvn}
+    f(\mathbf{x}) = \frac{1}{(2\pi)^{p/2}|\boldsymbol{\Sigma}|^{1/2}} \exp\left\{-\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})\right\}, \qquad \mathbf{x} \in \mathbb{R}^p.
+\end{equation}
+Hệ số chuẩn hóa $(2\pi)^{-p/2}|\boldsymbol{\Sigma}|^{-1/2}$ bảo đảm $\int_{\mathbb{R}^p} f(\mathbf{x})\,d\mathbf{x} = 1$.
+\end{definition}
+
+Điều kiện $\boldsymbol{\Sigma}$ đối xứng ($\sigma_{ij}=\sigma_{ji}$) và xác định dương ($\mathbf{z}'\boldsymbol{\Sigma}\mathbf{z} > 0$ với mọi $\mathbf{z} \ne \mathbf{0}$) bảo đảm ba tính chất cần thiết cho hàm mật độ \eqref{eq:ch1-mvn}:
+\begin{enumerate}
+    \item Định thức $|\boldsymbol{\Sigma}| > 0$, nên $|\boldsymbol{\Sigma}|^{1/2}$ là số thực dương.
+    \item Tồn tại ma trận nghịch đảo $\boldsymbol{\Sigma}^{-1}$ cũng đối xứng và xác định dương.
+    \item Dạng toàn phương $(\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}) \ge 0$ với mọi $\mathbf{x} \in \mathbb{R}^p$ và bằng $0$ khi và chỉ khi $\mathbf{x} = \boldsymbol{\mu}$.
+\end{enumerate}
+
+\begin{example}[Phân phối chuẩn hai chiều {\cite[Example~4.1]{JW}}]\label{ex:ch1-41}
+Xét trường hợp $p=2$ với:
+\[
+    \boldsymbol{\mu} = \begin{bmatrix} \mu_1 \\ \mu_2 \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix} \sigma_{11} & \sigma_{12} \\ \sigma_{12} & \sigma_{22} \end{bmatrix}, \qquad
+    \rho_{12} = \frac{\sigma_{12}}{\sqrt{\sigma_{11}\sigma_{22}}}.
+\]
+Khi đó $|\boldsymbol{\Sigma}| = \sigma_{11}\sigma_{22} - \sigma_{12}^2 = \sigma_{11}\sigma_{22}(1-\rho_{12}^2)$ và
+\[
+    \boldsymbol{\Sigma}^{-1} = \frac{1}{\sigma_{11}\sigma_{22}(1-\rho_{12}^2)}
+    \begin{bmatrix}
+        \sigma_{22} & -\rho_{12}\sqrt{\sigma_{11}\sigma_{22}} \\
+        -\rho_{12}\sqrt{\sigma_{11}\sigma_{22}} & \sigma_{11}
+    \end{bmatrix}.
+\]
+Khai triển dạng toàn phương trong phần mũ cho ta:
+\begin{align*}
+    (\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})
+    &= \frac{1}{1-\rho_{12}^2}\left[
+        \left(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}}\right)^2
+        + \left(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}}\right)^2 \right.\\
+    &\qquad\qquad \left. - 2\rho_{12}\left(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}}\right)\left(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}}\right)
+    \right].
+\end{align*}
+Thay vào \eqref{eq:ch1-mvn}, hàm mật độ chuẩn hai chiều trở thành:
+\begin{equation}\label{eq:ch1-bivariate}
+\begin{aligned}
+    f(x_1, x_2) &= \frac{1}{2\pi\sqrt{\sigma_{11}\sigma_{22}(1-\rho_{12}^2)}}
+    \exp\left\{-\frac{1}{2(1-\rho_{12}^2)}\left[
+        \left(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}}\right)^2
+        + \left(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}}\right)^2 \right.\right.\\
+    &\qquad\qquad\qquad\qquad\qquad \left.\left. - 2\rho_{12}\left(\frac{x_1-\mu_1}{\sqrt{\sigma_{11}}}\right)\left(\frac{x_2-\mu_2}{\sqrt{\sigma_{22}}}\right)
+    \right]\right\}.
+\end{aligned}
+\end{equation}
+Từ \eqref{eq:ch1-bivariate}, nếu $X_1$ và $X_2$ không tương quan ($\rho_{12}=0$), hàm mật độ đồng thời tách thành tích $f(x_1,x_2) = f_1(x_1)f_2(x_2)$ của hai mật độ chuẩn một chiều, tức $X_1$ và $X_2$ độc lập với nhau. Tính chất tổng quát được nêu trong Kết quả~\ref{res:4.5}. Đồ thị bề mặt mật độ chuẩn hai chiều được minh họa trong Hình~\ref{fig:ch1-bivariate}.
+\end{example}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bivariate_rho0.png}
+        \caption{$\sigma_{11}=\sigma_{22}$ và $\rho_{12}=0$}
+        \label{fig:ch1-biv0}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bivariate_rho075.png}
+        \caption{$\sigma_{11}=\sigma_{22}$ và $\rho_{12}=0.75$}
+        \label{fig:ch1-biv075}
+    \end{subfigure}
+    \caption{Bề mặt hàm mật độ của hai phân phối chuẩn hai chiều.}
+    \label{fig:ch1-bivariate}
+\end{figure}
+
+% =========================================================
+\section{Mặt đồng mức mật độ}
+\label{sec:ch1-dongmuc}
+
+Từ \eqref{eq:ch1-mvn}, hàm mật độ $f(\mathbf{x})$ chỉ phụ thuộc vào $\mathbf{x}$ thông qua bình phương khoảng cách thống kê. Với hằng số $c^2 \ge 0$, tập hợp các điểm có cùng giá trị mật độ:
+\begin{equation}\label{eq:ch1-contour}
+    \left\{\mathbf{x} \in \mathbb{R}^p \;\middle|\; (\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}) = c^2\right\}
+\end{equation}
+tạo thành một \textbf{mặt ellipsoid} trong $\mathbb{R}^p$ có tâm tại $\boldsymbol{\mu}$, gọi là \textbf{mặt đồng mức mật độ}. Các trục của ellipsoid có phương trùng với các vector riêng của $\boldsymbol{\Sigma}^{-1}$ và độ dài nửa trục tỷ lệ thuận với nghịch đảo căn bậc hai của các trị riêng tương ứng của $\boldsymbol{\Sigma}^{-1}$.
+
+Theo định lý phân tích phổ đối với ma trận đối xứng xác định dương $\boldsymbol{\Sigma}$ \cite{HornJohnson}, tồn tại các trị riêng $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p > 0$ và hệ vector riêng trực chuẩn $\mathbf{e}_1, \dots, \mathbf{e}_p$ sao cho:
+\[
+    \boldsymbol{\Sigma} = \sum_{i=1}^p \lambda_i \mathbf{e}_i \mathbf{e}_i'.
+\]
+Để xác định các trục ellipsoid mà không cần tính trực tiếp ma trận nghịch đảo $\boldsymbol{\Sigma}^{-1}$, ta sử dụng kết quả sau.
+
+\begin{ketqua}{1}\label{res:4.1}
+(\cite[Result~4.1]{JW}) Nếu $\boldsymbol{\Sigma}$ là ma trận đối xứng xác định dương thì $\boldsymbol{\Sigma}^{-1}$ tồn tại và thỏa mãn:
+\begin{enumerate}
+    \item Nếu $(\lambda, \mathbf{e})$ là cặp trị riêng -- vector riêng của $\boldsymbol{\Sigma}$ thì $(1/\lambda, \mathbf{e})$ là cặp trị riêng -- vector riêng tương ứng của $\boldsymbol{\Sigma}^{-1}$.
+    \item Ma trận nghịch đảo $\boldsymbol{\Sigma}^{-1}$ cũng là ma trận đối xứng xác định dương.
+\end{enumerate}
+\end{ketqua}
+
+\begin{proof}
+Từ $\boldsymbol{\Sigma}\mathbf{e} = \lambda\mathbf{e}$ với $\mathbf{e} \ne \mathbf{0}$ và $\boldsymbol{\Sigma} \succ 0$, ta có:
+\[
+    0 < \mathbf{e}'\boldsymbol{\Sigma}\mathbf{e} = \lambda \mathbf{e}'\mathbf{e} \implies \lambda > 0.
+\]
+Mặt khác, $\mathbf{e} = \boldsymbol{\Sigma}^{-1}(\boldsymbol{\Sigma}\mathbf{e}) = \lambda\boldsymbol{\Sigma}^{-1}\mathbf{e}$. Chia hai vế cho $\lambda > 0$ suy ra $\boldsymbol{\Sigma}^{-1}\mathbf{e} = \frac{1}{\lambda}\mathbf{e}$, tức $(1/\lambda, \mathbf{e})$ là cặp trị riêng -- vector riêng của $\boldsymbol{\Sigma}^{-1}$.
+
+Áp dụng phân tích phổ cho $\boldsymbol{\Sigma}^{-1} = \sum_{i=1}^p \frac{1}{\lambda_i}\mathbf{e}_i\mathbf{e}_i'$, với mọi $\mathbf{x} \in \mathbb{R}^p$:
+\[
+    \mathbf{x}'\boldsymbol{\Sigma}^{-1}\mathbf{x} = \sum_{i=1}^p \frac{1}{\lambda_i}(\mathbf{e}_i'\mathbf{x})^2 \ge 0.
+\]
+Vì $\{\mathbf{e}_1,\dots,\mathbf{e}_p\}$ là hệ trực chuẩn nên $\mathbf{e}_i'\mathbf{x} = 0$ với mọi $i$ khi và chỉ khi $\mathbf{x} = \mathbf{0}$. Do đó $\mathbf{x}'\boldsymbol{\Sigma}^{-1}\mathbf{x} > 0$ với mọi $\mathbf{x} \ne \mathbf{0}$, suy ra $\boldsymbol{\Sigma}^{-1}$ xác định dương.
+\end{proof}
+
+Nhờ Kết quả~\ref{res:4.1}, các bán trục của ellipsoid \eqref{eq:ch1-contour} được xác định trực tiếp qua các cặp trị riêng -- vector riêng $(\lambda_i, \mathbf{e}_i)$ của $\boldsymbol{\Sigma}$ bởi $\pm c\sqrt{\lambda_i}\,\mathbf{e}_i$ ($i=1,\dots,p$). Trị riêng lớn hơn tạo ra trục dài hơn.
+
+\begin{example}[Mặt đồng mức của phân phối chuẩn hai chiều {\cite[Example~4.2]{JW}}]\label{ex:ch1-42}
+Xét phân phối chuẩn hai chiều với $\sigma_{11}=\sigma_{22}$ và $\sigma_{12}>0$. Phương trình đặc trưng của $\boldsymbol{\Sigma}$ là:
+\[
+    \begin{vmatrix} \sigma_{11}-\lambda & \sigma_{12} \\ \sigma_{12} & \sigma_{11}-\lambda \end{vmatrix}
+    = (\lambda-\sigma_{11})^2 - \sigma_{12}^2 = (\lambda-\sigma_{11}-\sigma_{12})(\lambda-\sigma_{11}+\sigma_{12}) = 0.
+\]
+Các trị riêng là $\lambda_1 = \sigma_{11}+\sigma_{12}$ và $\lambda_2 = \sigma_{11}-\sigma_{12}$, ứng với hai vector riêng chuẩn hóa:
+\[
+    \mathbf{e}_1 = \frac{1}{\sqrt{2}}\begin{bmatrix}1 \\ 1\end{bmatrix}, \qquad
+    \mathbf{e}_2 = \frac{1}{\sqrt{2}}\begin{bmatrix}1 \\ -1\end{bmatrix}.
+\]
+Do đó, các trục của ellipse đồng mức là $\pm c\sqrt{\sigma_{11}+\sigma_{12}}\,\mathbf{e}_1$ và $\pm c\sqrt{\sigma_{11}-\sigma_{12}}\,\mathbf{e}_2$ (Hình~\ref{fig:ch1-contour}).
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.1,line cap=round,line join=round]
+    \coordinate (O) at (0,0);
+    \coordinate (C) at (1.55,1.35);
+    \draw[->] (O) -- (4.65,0) node[right] {$x_1$};
+    \draw[->] (O) -- (0,3.75) node[above] {$x_2$};
+    \draw[densely dashed] (1.55,0) -- (C);
+    \draw[densely dashed] (0,1.35) -- (C);
+    \node[below=3pt] at (1.55,0) {$\mu_1$};
+    \node[left=3pt] at (0,1.35) {$\mu_2$};
+
+    \begin{scope}[shift={(C)},rotate=45]
+        \draw[thick] (0,0) ellipse[x radius=1.55,y radius=0.38];
+        \draw (-1.55,0) -- (1.55,0);
+        \draw (0,-0.38) -- (0,0.38);
+        \fill (0,0) circle (1.1pt);
+
+        \draw[decorate,decoration={brace,amplitude=4pt},thick]
+            (0,0.02) -- (1.55,0.02)
+            node (majorlength) [midway,above=22pt,fill=white,inner sep=1.5pt]
+            {$c\sqrt{\sigma_{11}+\sigma_{12}}$};
+        \draw[decorate,decoration={brace,amplitude=4pt},thick]
+            (0.02,0) -- (0.02,-0.38)
+            node (minorlength) [midway,right=22pt,fill=white,inner sep=1.5pt]
+            {$c\sqrt{\sigma_{11}-\sigma_{12}}$};
+
+        \draw[->,shorten >=1pt] (majorlength.south) -- (0.775,0.16);
+        \draw[->,shorten >=1pt] (minorlength.west) -- (0.16,-0.19);
+    \end{scope}
+\end{tikzpicture}
+\caption{Đường đồng mức mật độ chuẩn hai chiều ($\sigma_{11}=\sigma_{22}$, $\sigma_{12}>0$).}
+\label{fig:ch1-contour}
+\end{figure}
+
+Theo Kết quả~\ref{res:4.7}, nếu chọn $c^2 = \chi_p^2(\alpha)$ là giá trị tới hạn phía trên mức $\alpha$ của phân phối Chi bình phương với $p$ bậc tự do, thì xác suất để $\mathbf{X}$ rơi vào bên trong miền ellipsoid $(\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}) \le \chi_p^2(\alpha)$ bằng đúng $1-\alpha$. Hình~\ref{fig:ch1-contours5090} minh họa các đường đồng mức $50\%$ ($\chi_2^2(0.50)=1.39$) và $90\%$ ($\chi_2^2(0.10)=4.61$) khi $p=2$. Hơn nữa, vì dạng toàn phương đạt cực tiểu bằng $0$ duy nhất tại $\mathbf{x}=\boldsymbol{\mu}$, hàm mật độ $f(\mathbf{x})$ đạt cực đại tại $\boldsymbol{\mu}$, đồng thời $\boldsymbol{\mu}$ là tâm đối xứng của mọi mặt đồng mức nên cũng chính là vector kỳ vọng $E(\mathbf{X})$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.95,line cap=round,line join=round]
+    \begin{scope}
+        \coordinate (Oa) at (0,0);
+        \coordinate (Ca) at (1.55,1.30);
+        \draw[->] (Oa) -- (3.75,0) node[right] {$x_1$};
+        \draw[->] (Oa) -- (0,3.45) node[above] {$x_2$};
+        \draw[densely dashed] (1.55,0) -- (Ca);
+        \draw[densely dashed] (0,1.30) -- (Ca);
+        \node[below=3pt] at (1.55,0) {$\mu_1$};
+        \node[left=3pt] at (0,1.30) {$\mu_2$};
+        \draw[thick] (Ca) circle[radius=1.08];
+        \draw[thick] (Ca) circle[radius=0.54];
+        \fill (Ca) circle (1.5pt);
+        \node[below=14pt] at (1.875,0) {\small (a) $\rho_{12} = 0$};
+    \end{scope}
+
+    \begin{scope}[xshift=6.1cm]
+        \coordinate (Ob) at (0,0);
+        \coordinate (Cb) at (1.55,1.30);
+        \draw[->] (Ob) -- (3.75,0) node[right] {$x_1$};
+        \draw[->] (Ob) -- (0,3.45) node[above] {$x_2$};
+        \draw[densely dashed] (1.55,0) -- (Cb);
+        \draw[densely dashed] (0,1.30) -- (Cb);
+        \node[below=3pt] at (1.55,0) {$\mu_1$};
+        \node[left=3pt] at (0,1.30) {$\mu_2$};
+        \begin{scope}[shift={(Cb)},rotate=45]
+            \draw[thick] (0,0) ellipse[x radius=1.48,y radius=0.48];
+            \draw[thick] (0,0) ellipse[x radius=0.76,y radius=0.25];
+        \end{scope}
+        \fill (Cb) circle (1.5pt);
+        \node[below=14pt] at (1.875,0) {\small (b) $\rho_{12} > 0$};
+    \end{scope}
+\end{tikzpicture}
+\caption{Các đường đồng mức xác suất $50\%$ (vòng trong) và $90\%$ (vòng ngoài) của hai phân phối chuẩn hai chiều.}
+\label{fig:ch1-contours5090}
+\end{figure}
+
+% =========================================================
+\section{Các tính chất bổ sung của phân phối chuẩn nhiều chiều}
+\label{sec:ch1-tinhchat}
+
+Đối với mọi vector ngẫu nhiên $\mathbf{X}$ có phân phối chuẩn nhiều chiều, bốn tính chất sau luôn đúng \cite[Sec.~4.2]{JW}:
+\begin{enumerate}
+    \item Mọi tổ hợp tuyến tính của các thành phần trong $\mathbf{X}$ đều có phân phối chuẩn.
+    \item Mọi tập con các thành phần của $\mathbf{X}$ đều có phân phối chuẩn (nhiều chiều).
+    \item Hiệp phương sai bằng không kéo theo các thành phần tương ứng độc lập với nhau.
+    \item Các phân phối có điều kiện của các thành phần đều là phân phối chuẩn (nhiều chiều).
+\end{enumerate}
+Các kết quả dưới đây phát biểu và chứng minh chi tiết từng tính chất.
+
+\subsection{Tổ hợp tuyến tính và phép biến đổi affine}
+
+\begin{ketqua}{2}\label{res:4.2}
+(\cites[Result~4.2]{JW}[Theorem~2.6.1]{Anderson}) Cho vector ngẫu nhiên $\mathbf{X}$ gồm $p$ thành phần. Nếu $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ thì với mọi vector hằng $\mathbf{a} \in \mathbb{R}^p$:
+\[
+    \mathbf{a}'\mathbf{X} = a_1 X_1 + a_2 X_2 + \cdots + a_p X_p \sim N\left(\mathbf{a}'\boldsymbol{\mu}, \, \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a}\right).
+\]
+Ngược lại, nếu $\mathbf{a}'\mathbf{X} \sim N(\mathbf{a}'\boldsymbol{\mu}, \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a})$ với mọi vector $\mathbf{a} \in \mathbb{R}^p$ thì $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+\end{ketqua}
+
+Để chứng minh Kết quả~\ref{res:4.2}, ta sử dụng ba kết quả về hàm đặc trưng từ \cite[Sec.~2.6]{Anderson}:
+\begin{enumerate}
+    \item Hàm đặc trưng của vector ngẫu nhiên $\mathbf{X} \in \mathbb{R}^p$ được định nghĩa bởi $\phi_{\mathbf{X}}(\mathbf{t}) = E[e^{i\mathbf{t}'\mathbf{X}}]$ với $\mathbf{t} \in \mathbb{R}^p$ \cite[Def.~2.6.1]{Anderson}.
+    \item Nếu $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ thì $\phi_{\mathbf{X}}(\mathbf{t}) = \exp\left(i\mathbf{t}'\boldsymbol{\mu} - \frac{1}{2}\mathbf{t}'\boldsymbol{\Sigma}\mathbf{t}\right)$ \cite[Theorem~2.6.1]{Anderson}.
+    \item Hàm đặc trưng xác định duy nhất phân phối xác suất của biến hoặc vector ngẫu nhiên \cite[Cor.~2.6.3]{Anderson}.
+\end{enumerate}
+
+\begin{proof}
+\textit{Chiều thuận:} Với $\mathbf{a} \in \mathbb{R}^p$ và $t \in \mathbb{R}$, do $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ nên:
+\[
+    \phi_{\mathbf{a}'\mathbf{X}}(t) = E\left[e^{it(\mathbf{a}'\mathbf{X})}\right] = E\left[e^{i(t\mathbf{a})'\mathbf{X}}\right] = \phi_{\mathbf{X}}(t\mathbf{a})
+    = \exp\left(it(\mathbf{a}'\boldsymbol{\mu}) - \frac{1}{2}t^2(\mathbf{a}'\boldsymbol{\Sigma}\mathbf{a})\right).
+\]
+Theo tính duy nhất của hàm đặc trưng, $\mathbf{a}'\mathbf{X} \sim N(\mathbf{a}'\boldsymbol{\mu}, \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a})$.
+
+\textit{Chiều đảo:} Với $\mathbf{t} \in \mathbb{R}^p$ bất kỳ, chọn $\mathbf{a}=\mathbf{t}$ và đặt $Y = \mathbf{a}'\mathbf{X}$. Vì $Y \sim N(\mathbf{a}'\boldsymbol{\mu}, \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a})$ nên hàm đặc trưng của $Y$ tại $u=1$ là:
+\[
+    \phi_{\mathbf{X}}(\mathbf{t}) = E\left[e^{i\mathbf{a}'\mathbf{X}}\right] = \phi_Y(1) = \exp\left(i\mathbf{t}'\boldsymbol{\mu} - \frac{1}{2}\mathbf{t}'\boldsymbol{\Sigma}\mathbf{t}\right).
+\]
+Đây chính là hàm đặc trưng của $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$, nên $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+\end{proof}
+
+\begin{example}[Phân phối biên của một thành phần {\cite[Example~4.3]{JW}}]\label{ex:ch1-43}
+Cho $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ và chọn vector hệ số $\mathbf{a}' = [1, 0, \dots, 0] \in \mathbb{R}^p$. Khi đó:
+\[
+    \mathbf{a}'\mathbf{X} = X_1, \qquad
+    \mathbf{a}'\boldsymbol{\mu} = \mu_1, \qquad
+    \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a} = \sigma_{11}.
+\]
+Theo Kết quả~\ref{res:4.2}, ta thu được phân phối biên của thành phần thứ nhất:
+\[
+    X_1 \sim N(\mu_1, \sigma_{11}).
+\]
+Lập luận tương tự, mọi thành phần thứ $i$ đều có phân phối biên $X_i \sim N(\mu_i, \sigma_{ii})$.
+\end{example}
+
+\begin{ketqua}{3}\label{res:4.3}
+(\cites[Result~4.3]{JW}[Sec.~2.4]{Anderson}) Nếu $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ và $\mathbf{A}$ là ma trận hằng kích thước $q \times p$, thì $q$ tổ hợp tuyến tính
+\[
+    \underset{(q \times p)}{\mathbf{A}}\,\underset{(p \times 1)}{\mathbf{X}}
+    = \begin{bmatrix}
+        a_{11}X_1 + a_{12}X_2 + \cdots + a_{1p}X_p \\
+        a_{21}X_1 + a_{22}X_2 + \cdots + a_{2p}X_p \\
+        \vdots \\
+        a_{q1}X_1 + a_{q2}X_2 + \cdots + a_{qp}X_p
+    \end{bmatrix}
+\]
+tuân theo phân phối chuẩn $q$ chiều $N_q(\mathbf{A}\boldsymbol{\mu}, \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$.
+
+Ngoài ra, với vector hằng $\mathbf{d} \in \mathbb{R}^p$, vector $\mathbf{X} + \mathbf{d}$ tuân theo phân phối $N_p(\boldsymbol{\mu} + \mathbf{d}, \boldsymbol{\Sigma})$.
+\end{ketqua}
+
+\begin{proof}
+\textit{Ý thứ nhất.} Với vector $\mathbf{b} \in \mathbb{R}^q$ bất kỳ, xét tổ hợp tuyến tính vô hướng:
+\[
+    \mathbf{b}'(\mathbf{A}\mathbf{X}) = (\mathbf{A}'\mathbf{b})'\mathbf{X}.
+\]
+Vì đây là tổ hợp tuyến tính của các thành phần trong $\mathbf{X}$, áp dụng chiều thuận của Kết quả~\ref{res:4.2}, $\mathbf{b}'(\mathbf{A}\mathbf{X})$ tuân theo phân phối chuẩn một chiều với:
+\begin{align*}
+    E\big[\mathbf{b}'(\mathbf{A}\mathbf{X})\big]
+    &= (\mathbf{A}'\mathbf{b})'\boldsymbol{\mu} = \mathbf{b}'(\mathbf{A}\boldsymbol{\mu}), \\
+    V\big[\mathbf{b}'(\mathbf{A}\mathbf{X})\big]
+    &= (\mathbf{A}'\mathbf{b})'\boldsymbol{\Sigma}(\mathbf{A}'\mathbf{b})
+     = \mathbf{b}'(\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')\mathbf{b}.
+\end{align*}
+Do đó, với mọi $\mathbf{b} \in \mathbb{R}^q$:
+\[
+    \mathbf{b}'(\mathbf{A}\mathbf{X}) \sim N\big(\mathbf{b}'(\mathbf{A}\boldsymbol{\mu}),\; \mathbf{b}'(\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')\mathbf{b}\big).
+\]
+Áp dụng chiều đảo của Kết quả~\ref{res:4.2}, ta suy ra $\mathbf{A}\mathbf{X} \sim N_q(\mathbf{A}\boldsymbol{\mu}, \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$.
+
+\textit{Ý thứ hai.} Với vector $\mathbf{a} \in \mathbb{R}^p$ bất kỳ, ta viết:
+\[
+    \mathbf{a}'(\mathbf{X} + \mathbf{d}) = \mathbf{a}'\mathbf{X} + \mathbf{a}'\mathbf{d}.
+\]
+Theo Kết quả~\ref{res:4.2}, $\mathbf{a}'\mathbf{X} \sim N(\mathbf{a}'\boldsymbol{\mu}, \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a})$. Vì $\mathbf{a}'\mathbf{d}$ là hằng số nên chỉ làm tịnh tiến kỳ vọng mà giữ nguyên phương sai:
+\[
+    \mathbf{a}'(\mathbf{X} + \mathbf{d}) \sim N\big(\mathbf{a}'(\boldsymbol{\mu} + \mathbf{d}),\; \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a}\big).
+\]
+Áp dụng chiều đảo của Kết quả~\ref{res:4.2}, ta thu được $\mathbf{X} + \mathbf{d} \sim N_p(\boldsymbol{\mu} + \mathbf{d}, \boldsymbol{\Sigma})$.
+\end{proof}
+
+\begin{example}[{\cite[Example~4.4]{JW}}]\label{ex:ch1-44}
+Cho $\mathbf{X} = [X_1, X_2, X_3]' \sim N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ và ma trận biến đổi:
+\[
+    \mathbf{A} = \begin{bmatrix} 1 & -1 & 0 \\ 0 & 1 & -1 \end{bmatrix}.
+\]
+Khi đó vector tổ hợp tuyến tính và các tham số tương ứng là:
+\[
+    \mathbf{A}\mathbf{X} = \begin{bmatrix} X_1 - X_2 \\ X_2 - X_3 \end{bmatrix}, \qquad
+    \mathbf{A}\boldsymbol{\mu} = \begin{bmatrix} \mu_1 - \mu_2 \\ \mu_2 - \mu_3 \end{bmatrix},
+\]
+\[
+    \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}' = \begin{bmatrix}
+        \sigma_{11}-2\sigma_{12}+\sigma_{22} & \sigma_{12}+\sigma_{23}-\sigma_{13}-\sigma_{22} \\
+        \sigma_{12}+\sigma_{23}-\sigma_{13}-\sigma_{22} & \sigma_{22}-2\sigma_{23}+\sigma_{33}
+    \end{bmatrix}.
+\]
+Theo Kết quả~\ref{res:4.3}, ta có $\mathbf{A}\mathbf{X} \sim N_2(\mathbf{A}\boldsymbol{\mu}, \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$.
+\end{example}
+
+\subsection{Phân phối biên, tính độc lập và phân phối có điều kiện}
+
+\begin{ketqua}{4}\label{res:4.4}
+(\cites[Result~4.4]{JW}[Sec.~2.4]{Anderson}) Cho $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$. Nếu phân hoạch $\mathbf{X}$, $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$ dưới dạng:
+\[
+    \mathbf{X} = \begin{bmatrix} \underset{(q \times 1)}{\mathbf{X}_1} \\[6pt] \underset{((p-q) \times 1)}{\mathbf{X}_2} \end{bmatrix}, \qquad
+    \boldsymbol{\mu} = \begin{bmatrix} \underset{(q \times 1)}{\boldsymbol{\mu}_1} \\[6pt] \underset{((p-q) \times 1)}{\boldsymbol{\mu}_2} \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix}
+        \underset{(q \times q)}{\boldsymbol{\Sigma}_{11}} & \underset{(q \times (p-q))}{\boldsymbol{\Sigma}_{12}} \\[6pt]
+        \underset{((p-q) \times q)}{\boldsymbol{\Sigma}_{21}} & \underset{((p-q) \times (p-q))}{\boldsymbol{\Sigma}_{22}}
+    \end{bmatrix},
+\]
+thì vector tập con $\mathbf{X}_1$ tuân theo phân phối chuẩn $q$ chiều:
+\[
+    \mathbf{X}_1 \sim N_q(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_{11}).
+\]
+\end{ketqua}
+
+\begin{proof}
+Chọn ma trận khối kích thước $q \times p$:
+\[
+    \mathbf{A} = \begin{bmatrix} \mathbf{I}_q & \mathbf{0}_{q \times (p-q)} \end{bmatrix}.
+\]
+Thực hiện phép nhân ma trận khối, ta thu được vector tập con $\mathbf{X}_1$ cùng các tham số tương ứng:
+\begin{align*}
+    \mathbf{A}\mathbf{X}
+    &= \begin{bmatrix} \mathbf{I}_q & \mathbf{0} \end{bmatrix}
+       \begin{bmatrix} \mathbf{X}_1 \\ \mathbf{X}_2 \end{bmatrix}
+     = \mathbf{X}_1, \\
+    \mathbf{A}\boldsymbol{\mu}
+    &= \begin{bmatrix} \mathbf{I}_q & \mathbf{0} \end{bmatrix}
+       \begin{bmatrix} \boldsymbol{\mu}_1 \\ \boldsymbol{\mu}_2 \end{bmatrix}
+     = \boldsymbol{\mu}_1, \\
+    \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}'
+    &= \begin{bmatrix} \mathbf{I}_q & \mathbf{0} \end{bmatrix}
+       \begin{bmatrix} \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\ \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22} \end{bmatrix}
+       \begin{bmatrix} \mathbf{I}_q \\ \mathbf{0} \end{bmatrix}
+     = \boldsymbol{\Sigma}_{11}.
+\end{align*}
+Áp dụng Kết quả~\ref{res:4.3} cho $\mathbf{A}\mathbf{X}$, suy ra $\mathbf{X}_1 \sim N_q(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_{11})$.
+\end{proof}
+
+\begin{example}[Phân phối của một tập con {\cite[Example~4.5]{JW}}]\label{ex:ch1-45}
+Cho $\mathbf{X} \sim N_5(\boldsymbol{\mu}, \boldsymbol{\Sigma})$. Để tìm phân phối của tập con $[X_2, X_4]'$, ta sắp xếp lại thứ tự các thành phần để phân hoạch $\mathbf{X}$, $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$ như sau:
+\[
+    \mathbf{X} = \left[\begin{array}{c} X_2 \\ X_4 \\ \hline X_1 \\ X_3 \\ X_5 \end{array}\right], \qquad
+    \boldsymbol{\mu} = \left[\begin{array}{c} \mu_2 \\ \mu_4 \\ \hline \mu_1 \\ \mu_3 \\ \mu_5 \end{array}\right], \qquad
+    \setlength{\arraycolsep}{3.5pt}
+    \boldsymbol{\Sigma} = \left[\begin{array}{cc|ccc}
+        \sigma_{22} & \sigma_{24} & \sigma_{21} & \sigma_{23} & \sigma_{25} \\
+        \sigma_{42} & \sigma_{44} & \sigma_{41} & \sigma_{43} & \sigma_{45} \\ \hline
+        \sigma_{12} & \sigma_{14} & \sigma_{11} & \sigma_{13} & \sigma_{15} \\
+        \sigma_{32} & \sigma_{34} & \sigma_{31} & \sigma_{33} & \sigma_{35} \\
+        \sigma_{52} & \sigma_{54} & \sigma_{51} & \sigma_{53} & \sigma_{55}
+    \end{array}\right],
+\]
+hay viết dưới dạng khối:
+\[
+    \mathbf{X} = \begin{bmatrix} \underset{(2\times 1)}{\mathbf{X}_1} \\[6pt] \underset{(3\times 1)}{\mathbf{X}_2} \end{bmatrix}, \qquad
+    \boldsymbol{\mu} = \begin{bmatrix} \underset{(2\times 1)}{\boldsymbol{\mu}_1} \\[6pt] \underset{(3\times 1)}{\boldsymbol{\mu}_2} \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix}
+        \underset{(2\times 2)}{\boldsymbol{\Sigma}_{11}} & \underset{(2\times 3)}{\boldsymbol{\Sigma}_{12}} \\[6pt]
+        \underset{(3\times 2)}{\boldsymbol{\Sigma}_{21}} & \underset{(3\times 3)}{\boldsymbol{\Sigma}_{22}}
+    \end{bmatrix}.
+\]
+Áp dụng Kết quả~\ref{res:4.4}, ta rút ra ngay phân phối biên hai chiều:
+\[
+    \begin{bmatrix} X_2 \\ X_4 \end{bmatrix} \sim N_2\left(
+        \begin{bmatrix} \mu_2 \\ \mu_4 \end{bmatrix}, \;
+        \begin{bmatrix} \sigma_{22} & \sigma_{24} \\ \sigma_{42} & \sigma_{44} \end{bmatrix}
+    \right).
+\]
+Như vậy, phân phối biên của một tập con bất kỳ các phần tử trong $\mathbf{X}$ được xác định trực tiếp bằng cách trích các phần tử tương ứng từ vector kỳ vọng và ma trận hiệp phương sai gốc.
+\end{example}
+
+\begin{remark}[Phân phối biên chuẩn chưa đủ để kết luận chuẩn nhiều chiều]\label{rem:ch1-bien}
+Nếu $\mathbf{X}\sim N_p(\boldsymbol{\mu},\boldsymbol{\Sigma})$ thì mọi phân phối biên đều chuẩn. Tuy nhiên chiều ngược lại không đúng: tồn tại vector ngẫu nhiên có cả hai phân phối biên đều chuẩn một chiều nhưng phân phối đồng thời không phải là chuẩn hai chiều (xem \cite[Exercise~4.8]{JW}).
+\end{remark}
+
+\begin{ketqua}{5}\label{res:4.5}
+(\cites[Result~4.5]{JW}[Sec.~2.4--2.5]{Anderson})
+\begin{enumerate}[label=(\alph*)]
+    \item\label{res:4.5a} Nếu hai vector ngẫu nhiên bất kỳ $\mathbf{X}_1$ và $\mathbf{X}_2$ độc lập thì ma trận hiệp phương sai giữa chúng bằng $\mathbf{0}$:
+    \[
+        \Cov(\mathbf{X}_1, \mathbf{X}_2) = E\big[(\mathbf{X}_1 - E[\mathbf{X}_1])(\mathbf{X}_2 - E[\mathbf{X}_2])'\big] = \mathbf{0}.
+    \]
+    \item\label{res:4.5b} Nếu vector ghép thỏa mãn
+    \[
+        \begin{bmatrix}\mathbf{X}_1 \\ \mathbf{X}_2\end{bmatrix}
+        \sim N_{q_1+q_2}\left(
+            \begin{bmatrix}\boldsymbol{\mu}_1 \\ \boldsymbol{\mu}_2\end{bmatrix}, \;
+            \begin{bmatrix}\boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\ \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22}\end{bmatrix}
+        \right),
+    \]
+    thì $\mathbf{X}_1$ và $\mathbf{X}_2$ độc lập khi và chỉ khi $\boldsymbol{\Sigma}_{12} = \mathbf{0}$.
+    \item\label{res:4.5c} Nếu $\mathbf{X}_1 \sim N_{q_1}(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_{11})$ và $\mathbf{X}_2 \sim N_{q_2}(\boldsymbol{\mu}_2, \boldsymbol{\Sigma}_{22})$ độc lập với nhau thì vector ghép tuân theo phân phối chuẩn $(q_1 + q_2)$ chiều:
+    \[
+        \begin{bmatrix}\mathbf{X}_1 \\ \mathbf{X}_2\end{bmatrix}
+        \sim N_{q_1+q_2}\left(
+            \begin{bmatrix}\boldsymbol{\mu}_1 \\ \boldsymbol{\mu}_2\end{bmatrix}, \;
+            \begin{bmatrix}\boldsymbol{\Sigma}_{11} & \mathbf{0} \\ \mathbf{0} & \boldsymbol{\Sigma}_{22}\end{bmatrix}
+        \right).
+    \]
+\end{enumerate}
+\end{ketqua}
+
+\begin{proof}\leavevmode
+\begin{enumerate}[label=(\alph*)]
+    \item Do $\mathbf{X}_1$ và $\mathbf{X}_2$ độc lập nên kỳ vọng của tích bằng tích các kỳ vọng:
+\begin{align*}
+    \Cov(\mathbf{X}_1, \mathbf{X}_2)
+    &= E\big[(\mathbf{X}_1 - E[\mathbf{X}_1])(\mathbf{X}_2 - E[\mathbf{X}_2])'\big] \\
+    &= E\big[\mathbf{X}_1 - E[\mathbf{X}_1]\big]\, E\big[\mathbf{X}_2 - E[\mathbf{X}_2]\big]' \\
+    &= \big(E[\mathbf{X}_1] - E[\mathbf{X}_1]\big)\big(E[\mathbf{X}_2] - E[\mathbf{X}_2]\big)' = \mathbf{0}.
+\end{align*}
+
+    \item Chiều thuận suy trực tiếp từ \ref{res:4.5a}: nếu $\mathbf{X}_1$ và $\mathbf{X}_2$ độc lập thì $\boldsymbol{\Sigma}_{12} = \Cov(\mathbf{X}_1, \mathbf{X}_2) = \mathbf{0}$.
+
+Ở chiều đảo, giả sử $\boldsymbol{\Sigma}_{12} = \mathbf{0}$ (do tính đối xứng nên $\boldsymbol{\Sigma}_{21} = \mathbf{0}$). Khi đó định thức và ma trận nghịch đảo của $\boldsymbol{\Sigma}$ có dạng khối đường chéo:
+\[
+    |\boldsymbol{\Sigma}|
+    = |\boldsymbol{\Sigma}_{11}|\,|\boldsymbol{\Sigma}_{22} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12}|
+    = |\boldsymbol{\Sigma}_{11}|\,|\boldsymbol{\Sigma}_{22}|, \qquad
+    \boldsymbol{\Sigma}^{-1} = \begin{bmatrix} \boldsymbol{\Sigma}_{11}^{-1} & \mathbf{0} \\ \mathbf{0} & \boldsymbol{\Sigma}_{22}^{-1} \end{bmatrix}.
+\]
+Dạng toàn phương trong hàm mật độ đồng thời tách thành tổng hai dạng toàn phương riêng biệt:
+\begin{align*}
+    f(\mathbf{x}_1, \mathbf{x}_2)
+    &= \frac{1}{(2\pi)^{\frac{q_1+q_2}{2}}|\boldsymbol{\Sigma}_{11}|^{1/2}|\boldsymbol{\Sigma}_{22}|^{1/2}} \\
+    &\quad \times \exp\left\{-\frac{1}{2}(\mathbf{x}_1-\boldsymbol{\mu}_1)'\boldsymbol{\Sigma}_{11}^{-1}(\mathbf{x}_1-\boldsymbol{\mu}_1)\right. \\
+    &\qquad\qquad \left.- \frac{1}{2}(\mathbf{x}_2-\boldsymbol{\mu}_2)'\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2-\boldsymbol{\mu}_2)\right\} \\
+    &= \frac{1}{(2\pi)^{q_1/2}|\boldsymbol{\Sigma}_{11}|^{1/2}}
+       \exp\left\{-\frac{1}{2}(\mathbf{x}_1-\boldsymbol{\mu}_1)'\boldsymbol{\Sigma}_{11}^{-1}(\mathbf{x}_1-\boldsymbol{\mu}_1)\right\} \\
+    &\quad \times \frac{1}{(2\pi)^{q_2/2}|\boldsymbol{\Sigma}_{22}|^{1/2}}
+       \exp\left\{-\frac{1}{2}(\mathbf{x}_2-\boldsymbol{\mu}_2)'\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2-\boldsymbol{\mu}_2)\right\} \\
+    &= f_1(\mathbf{x}_1)\,f_2(\mathbf{x}_2),
+\end{align*}
+trong đó $f_1(\mathbf{x}_1)$ và $f_2(\mathbf{x}_2)$ là hai mật độ biên theo Kết quả~\ref{res:4.4}. Vì $f(\mathbf{x}_1, \mathbf{x}_2) = f_1(\mathbf{x}_1)f_2(\mathbf{x}_2)$ với mọi $\mathbf{x}_1, \mathbf{x}_2$, suy ra $\mathbf{X}_1$ và $\mathbf{X}_2$ độc lập.
+
+    \item Do $\mathbf{X}_1 \sim N_{q_1}(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_{11})$ và $\mathbf{X}_2 \sim N_{q_2}(\boldsymbol{\mu}_2, \boldsymbol{\Sigma}_{22})$ độc lập với nhau nên hàm mật độ đồng thời bằng tích hai mật độ biên:
+\begin{align*}
+    f(\mathbf{x}_1, \mathbf{x}_2)
+    &= f_1(\mathbf{x}_1)\,f_2(\mathbf{x}_2) \\
+    &= \frac{1}{(2\pi)^{\frac{q_1+q_2}{2}}
+       \begin{vmatrix}\boldsymbol{\Sigma}_{11} & \mathbf{0} \\ \mathbf{0} & \boldsymbol{\Sigma}_{22}\end{vmatrix}^{1/2}} \\
+    &\quad \times \exp\left\{-\frac{1}{2}
+       \begin{bmatrix}\mathbf{x}_1-\boldsymbol{\mu}_1 \\ \mathbf{x}_2-\boldsymbol{\mu}_2\end{bmatrix}'
+       \begin{bmatrix}\boldsymbol{\Sigma}_{11}^{-1} & \mathbf{0} \\ \mathbf{0} & \boldsymbol{\Sigma}_{22}^{-1}\end{bmatrix}
+       \begin{bmatrix}\mathbf{x}_1-\boldsymbol{\mu}_1 \\ \mathbf{x}_2-\boldsymbol{\mu}_2\end{bmatrix}
+       \right\}.
+\end{align*}
+Đây chính là hàm mật độ của phân phối chuẩn $(q_1+q_2)$ chiều với vector kỳ vọng ghép và ma trận hiệp phương sai khối đường chéo như phát biểu.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{example}[{\cite[Example~4.6]{JW}}]\label{ex:ch1-46}
+Xét vector ngẫu nhiên $\mathbf{X} = [X_1, X_2, X_3]' \sim N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với ma trận hiệp phương sai:
+\[
+    \boldsymbol{\Sigma} = \begin{bmatrix} 4 & 1 & 0 \\ 1 & 3 & 0 \\ 0 & 0 & 2 \end{bmatrix}.
+\]
+Vì $\sigma_{12} = 1 \ne 0$, hai biến $X_1$ và $X_2$ không độc lập với nhau. Tuy nhiên, khi phân hoạch $\mathbf{X}_1 = [X_1, X_2]'$ và $\mathbf{X}_2 = [X_3]$, ma trận hiệp phương sai chéo giữa hai khối là:
+\[
+    \boldsymbol{\Sigma}_{12} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+Theo Kết quả~\ref{res:4.5}\ref{res:4.5b}, nhóm biến $[X_1, X_2]'$ độc lập với biến $X_3$.
+\end{example}
+
+\begin{ketqua}{6}\label{res:4.6}
+(\cites[Result~4.6]{JW}[Sec.~2.5]{Anderson}) Cho $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ được phân hoạch thành
+\[
+    \mathbf{X} = \begin{bmatrix} \underset{(q \times 1)}{\mathbf{X}_1} \\[6pt] \underset{((p-q) \times 1)}{\mathbf{X}_2} \end{bmatrix}, \qquad
+    \boldsymbol{\mu} = \begin{bmatrix} \underset{(q \times 1)}{\boldsymbol{\mu}_1} \\[6pt] \underset{((p-q) \times 1)}{\boldsymbol{\mu}_2} \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix}
+        \underset{(q \times q)}{\boldsymbol{\Sigma}_{11}} & \underset{(q \times (p-q))}{\boldsymbol{\Sigma}_{12}} \\[6pt]
+        \underset{((p-q) \times q)}{\boldsymbol{\Sigma}_{21}} & \underset{((p-q) \times (p-q))}{\boldsymbol{\Sigma}_{22}}
+    \end{bmatrix},
+\]
+trong đó $|\boldsymbol{\Sigma}_{22}| > 0$. Khi đó, phân phối có điều kiện của $\mathbf{X}_1$ khi biết $\mathbf{X}_2 = \mathbf{x}_2$ là phân phối chuẩn $q$ chiều với vector kỳ vọng và ma trận hiệp phương sai có điều kiện:
+\begin{align*}
+    \boldsymbol{\mu}_{1\mid 2}
+    &= E[\mathbf{X}_1 \mid \mathbf{X}_2 = \mathbf{x}_2]
+     = \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2 - \boldsymbol{\mu}_2), \\
+    \boldsymbol{\Sigma}_{11\mid 2}
+    &= \Cov(\mathbf{X}_1 \mid \mathbf{X}_2 = \mathbf{x}_2)
+     = \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}.
+\end{align*}
+Đặc biệt, ma trận hiệp phương sai có điều kiện $\boldsymbol{\Sigma}_{11\mid 2}$ không phụ thuộc vào giá trị cụ thể của $\mathbf{x}_2$.
+\end{ketqua}
+
+\begin{proof}
+Vì $|\boldsymbol{\Sigma}_{22}| > 0$, ma trận nghịch đảo $\boldsymbol{\Sigma}_{22}^{-1}$ tồn tại. Xét ma trận khối kích thước $p \times p$:
+\[
+    \underset{(p \times p)}{\mathbf{A}} = \begin{bmatrix}
+        \underset{(q \times q)}{\mathbf{I}_q} & \underset{(q \times (p-q))}{-\boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}} \\[6pt]
+        \underset{((p-q) \times q)}{\mathbf{0}} & \underset{((p-q) \times (p-q))}{\mathbf{I}_{p-q}}
+    \end{bmatrix}.
+\]
+Tác động ma trận $\mathbf{A}$ lên vector lệch tâm $\mathbf{X} - \boldsymbol{\mu}$:
+\begin{align*}
+    \mathbf{A}(\mathbf{X} - \boldsymbol{\mu})
+    &= \begin{bmatrix} \mathbf{I}_q & -\boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1} \\[4pt] \mathbf{0} & \mathbf{I}_{p-q} \end{bmatrix}
+       \begin{bmatrix} \mathbf{X}_1 - \boldsymbol{\mu}_1 \\[4pt] \mathbf{X}_2 - \boldsymbol{\mu}_2 \end{bmatrix} \\
+    &= \begin{bmatrix} \mathbf{X}_1 - \boldsymbol{\mu}_1 - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{X}_2 - \boldsymbol{\mu}_2) \\[4pt] \mathbf{X}_2 - \boldsymbol{\mu}_2 \end{bmatrix}.
+\end{align*}
+Theo Kết quả~\ref{res:4.3}, $\mathbf{A}(\mathbf{X} - \boldsymbol{\mu}) \sim N_p(\mathbf{0}, \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$. Vì $\boldsymbol{\Sigma}_{21} = \boldsymbol{\Sigma}_{12}'$ và $\boldsymbol{\Sigma}_{22}$ đối xứng, ta tính được:
+\begin{align*}
+    \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}'
+    &= \begin{bmatrix} \mathbf{I}_q & -\boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1} \\[4pt] \mathbf{0} & \mathbf{I}_{p-q} \end{bmatrix}
+       \begin{bmatrix} \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\[4pt] \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22} \end{bmatrix}
+       \begin{bmatrix} \mathbf{I}_q & \mathbf{0} \\[4pt] -\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21} & \mathbf{I}_{p-q} \end{bmatrix} \\
+    &= \begin{bmatrix} \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21} & \mathbf{0} \\[4pt] \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22} \end{bmatrix}
+       \begin{bmatrix} \mathbf{I}_q & \mathbf{0} \\[4pt] -\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21} & \mathbf{I}_{p-q} \end{bmatrix} \\
+    &= \begin{bmatrix} \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21} & \mathbf{0} \\[4pt] \mathbf{0} & \boldsymbol{\Sigma}_{22} \end{bmatrix}.
+\end{align*}
+Đặt hai vector thành phần:
+\[
+    \mathbf{Y}_1 = \mathbf{X}_1 - \boldsymbol{\mu}_1 - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{X}_2 - \boldsymbol{\mu}_2), \qquad
+    \mathbf{Y}_2 = \mathbf{X}_2 - \boldsymbol{\mu}_2.
+\]
+Khi đó $\mathbf{A}(\mathbf{X} - \boldsymbol{\mu}) = [\mathbf{Y}_1', \mathbf{Y}_2']' \sim N_p(\mathbf{0}, \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$, và ta có:
+\[
+    \Cov(\mathbf{Y}_1, \mathbf{Y}_2)
+    = \Cov\big(\mathbf{X}_1 - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\mathbf{X}_2,\; \mathbf{X}_2\big)
+    = \boldsymbol{\Sigma}_{12} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{22}
+    = \mathbf{0}.
+\]
+Theo Kết quả~\ref{res:4.5}\ref{res:4.5b}, $\mathbf{Y}_1$ và $\mathbf{Y}_2$ độc lập (nên $\mathbf{Y}_1$ độc lập với $\mathbf{X}_2 = \mathbf{Y}_2 + \boldsymbol{\mu}_2$). Vì vậy phân phối có điều kiện của $\mathbf{Y}_1$ khi biết $\mathbf{X}_2 = \mathbf{x}_2$ trùng với phân phối biên của $\mathbf{Y}_1$, và theo Kết quả~\ref{res:4.4}:
+\[
+    \mathbf{Y}_1 \sim N_q\big(\mathbf{0},\; \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}\big).
+\]
+Cố định điều kiện $\mathbf{X}_2 = \mathbf{x}_2$, ta có:
+\[
+    \mathbf{X}_1 = \mathbf{Y}_1 + \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2 - \boldsymbol{\mu}_2).
+\]
+Áp dụng phép tịnh tiến trong Kết quả~\ref{res:4.3}, phân phối có điều kiện của $\mathbf{X}_1$ khi biết $\mathbf{X}_2 = \mathbf{x}_2$ là phân phối chuẩn $q$ chiều với:
+\begin{align*}
+    E[\mathbf{X}_1 \mid \mathbf{X}_2 = \mathbf{x}_2]
+    &= E[\mathbf{Y}_1] + \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2 - \boldsymbol{\mu}_2) \\
+    &= \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2 - \boldsymbol{\mu}_2), \\
+    \Cov(\mathbf{X}_1 \mid \mathbf{X}_2 = \mathbf{x}_2)
+    &= \Cov(\mathbf{Y}_1)
+     = \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}.\qedhere
+\end{align*}
+\end{proof}
+
+Trong ứng dụng, Kết quả~\ref{res:4.6} là cơ sở cho bài toán hồi quy tuyến tính nhiều biến và dự báo: kỳ vọng có điều kiện $\boldsymbol{\mu}_{1\mid 2}$ chính là hàm hồi quy tuyến tính tối ưu của $\mathbf{X}_1$ theo $\mathbf{X}_2$, còn $\boldsymbol{\Sigma}_{11\mid 2}$ đo lường sai số dự báo còn lại \cites[Sec.~2.5]{Anderson}[Sec.~3.5.3]{Hogg}.
+
+\begin{baitap}{4.5 \cite[Exercise~4.5]{JW}}\label{bt:45}
+Tìm các phân phối có điều kiện sau:
+\begin{enumerate}[label=(\alph*)]
+    \item Phân phối của $(X_1 \mid X_2 = x_2)$ biết $\mathbf{X} \sim N_2(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với $\mu_1 = 0$, $\mu_2 = 2$, $\sigma_{11} = 2$, $\sigma_{22} = 1$, $\rho_{12} = 0.5$.
+    \item Phân phối của $(X_2 \mid X_1 = x_1, X_3 = x_3)$ biết $\mathbf{X} \sim N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với:
+    \[
+        \boldsymbol{\mu} = \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix}, \qquad
+        \boldsymbol{\Sigma} = \begin{bmatrix} 1 & -2 & 0 \\ -2 & 5 & 0 \\ 0 & 0 & 2 \end{bmatrix}.
+    \]
+    \item Phân phối của $(X_3 \mid X_1 = x_1, X_2 = x_2)$ biết $\mathbf{X} \sim N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với:
+    \[
+        \boldsymbol{\mu} = \begin{bmatrix} 2 \\ -3 \\ 1 \end{bmatrix}, \qquad
+        \boldsymbol{\Sigma} = \begin{bmatrix} 1 & 1 & 1 \\ 1 & 3 & 2 \\ 1 & 2 & 2 \end{bmatrix}.
+    \]
+\end{enumerate}
+
+\noindent\textbf{Lời giải.}
+\begin{enumerate}[label=(\alph*)]
+    \item Từ giả thiết, $\sigma_1 = \sqrt{\sigma_{11}} = \sqrt{2}$, $\sigma_2 = \sqrt{\sigma_{22}} = 1$, suy ra $\sigma_{12} = \sigma_1\sigma_2\rho_{12} = \frac{1}{\sqrt{2}}$. Theo Kết quả~\ref{res:4.6}:
+    \begin{align*}
+        \mu_{1\mid 2} &= \mu_1 + \frac{\sigma_{12}}{\sigma_{22}}(x_2 - \mu_2) = 0 + \frac{1}{\sqrt{2}}(x_2 - 2) = \frac{1}{\sqrt{2}}x_2 - \sqrt{2}, \\
+        \sigma_{11\mid 2} &= \sigma_{11} - \frac{\sigma_{12}^2}{\sigma_{22}} = 2 - \frac{1/2}{1} = \frac{3}{2}.
+    \end{align*}
+    Vậy $(X_1 \mid X_2 = x_2) \sim N\left(\frac{1}{\sqrt{2}}x_2 - \sqrt{2},\; \frac{3}{2}\right)$.
+
+    \item Phân hoạch $\mathbf{X}_1 = [X_2]$ và $\mathbf{X}_2 = [X_1, X_3]'$, ta có $\mu_1 = 1$, $\boldsymbol{\mu}_2 = [-1, 4]'$, $\Sigma_{11} = 5$, $\boldsymbol{\Sigma}_{12} = [-2,\; 0]$ và:
+    \[
+        \boldsymbol{\Sigma}_{22} = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}
+        \implies \boldsymbol{\Sigma}_{22}^{-1} = \begin{bmatrix} 1 & 0 \\ 0 & 1/2 \end{bmatrix}.
+    \]
+    Áp dụng Kết quả~\ref{res:4.6}:
+    \begin{align*}
+        \mu_{1\mid 2} &= 1 + \begin{bmatrix}-2 & 0\end{bmatrix}\begin{bmatrix}1 & 0 \\ 0 & 1/2\end{bmatrix}\begin{bmatrix}x_1 + 1 \\ x_3 - 4\end{bmatrix} = -2x_1 - 1, \\
+        \Sigma_{11\mid 2} &= 5 - \begin{bmatrix}-2 & 0\end{bmatrix}\begin{bmatrix}1 & 0 \\ 0 & 1/2\end{bmatrix}\begin{bmatrix}-2 \\ 0\end{bmatrix} = 1.
+    \end{align*}
+    Vậy $(X_2 \mid X_1 = x_1, X_3 = x_3) \sim N(-2x_1 - 1,\; 1)$.
+
+    \item Phân hoạch $\mathbf{X}_1 = [X_3]$ và $\mathbf{X}_2 = [X_1, X_2]'$, ta có $\mu_1 = 1$, $\boldsymbol{\mu}_2 = [2, -3]'$, $\Sigma_{11} = 2$, $\boldsymbol{\Sigma}_{12} = [1,\; 2]$ và:
+    \[
+        \boldsymbol{\Sigma}_{22} = \begin{bmatrix} 1 & 1 \\ 1 & 3 \end{bmatrix}
+        \implies \boldsymbol{\Sigma}_{22}^{-1} = \frac{1}{2}\begin{bmatrix} 3 & -1 \\ -1 & 1 \end{bmatrix}.
+    \]
+    Tính tích trung gian:
+    \[
+        \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}
+        = \begin{bmatrix} 1 & 2 \end{bmatrix} \cdot \frac{1}{2}\begin{bmatrix} 3 & -1 \\ -1 & 1 \end{bmatrix}
+        = \begin{bmatrix} \frac{1}{2} & \frac{1}{2} \end{bmatrix}.
+    \]
+    Thay vào công thức của Kết quả~\ref{res:4.6}:
+    \begin{align*}
+        \mu_{1\mid 2} &= 1 + \begin{bmatrix}\frac{1}{2} & \frac{1}{2}\end{bmatrix}\begin{bmatrix}x_1 - 2 \\ x_2 + 3\end{bmatrix} = \frac{1}{2}x_1 + \frac{1}{2}x_2 + \frac{3}{2}, \\
+        \Sigma_{11\mid 2} &= 2 - \begin{bmatrix}\frac{1}{2} & \frac{1}{2}\end{bmatrix}\begin{bmatrix}1 \\ 2\end{bmatrix} = \frac{1}{2}.
+    \end{align*}
+    Vậy $(X_3 \mid X_1 = x_1, X_2 = x_2) \sim N\left(\frac{1}{2}x_1 + \frac{1}{2}x_2 + \frac{3}{2},\; \frac{1}{2}\right)$.
+\end{enumerate}
+\end{baitap}
+
+\subsection{Dạng toàn phương và tổ hợp tuyến tính các vector độc lập}
+
+\begin{ketqua}{7}\label{res:4.7}
+(\cites[Result~4.7]{JW}[Sec.~3.5.3]{Hogg}) Cho vector ngẫu nhiên $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với $|\boldsymbol{\Sigma}| > 0$. Khi đó:
+\begin{enumerate}[label=(\alph*)]
+    \item\label{res:4.7a} Đại lượng bình phương khoảng cách thống kê tuân theo phân phối Chi bình phương với $p$ bậc tự do:
+    \[
+        (\mathbf{X} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X} - \boldsymbol{\mu}) \sim \chi_p^2.
+    \]
+    \item\label{res:4.7b} Xác suất để $\mathbf{X}$ nằm trong miền ellipsoid
+    \[
+        V(\alpha) = \left\{\mathbf{x} \in \mathbb{R}^p : (\mathbf{x} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x} - \boldsymbol{\mu}) \le \chi_p^2(\alpha)\right\}
+    \]
+    bằng đúng $1 - \alpha$, trong đó $\chi_p^2(\alpha)$ là phân vị trên mức $\alpha$ của phân phối $\chi_p^2$.
+\end{enumerate}
+\end{ketqua}
+
+\begin{proof}\leavevmode
+\begin{enumerate}[label=(\alph*)]
+    \item Theo phân tích phổ của ma trận đối xứng xác định dương $\boldsymbol{\Sigma}$ và Kết quả~\ref{res:4.1}:
+\[
+    \boldsymbol{\Sigma} = \sum_{i=1}^p \lambda_i \mathbf{e}_i \mathbf{e}_i'
+    \implies \boldsymbol{\Sigma}^{-1} = \sum_{i=1}^p \frac{1}{\lambda_i}\mathbf{e}_i \mathbf{e}_i',
+\]
+trong đó $(\lambda_i, \mathbf{e}_i)$ ($i = 1, \ldots, p$) là các cặp trị riêng -- vector riêng trực chuẩn của $\boldsymbol{\Sigma}$ ($\lambda_i > 0$). Biến đổi dạng toàn phương:
+\begin{align*}
+    (\mathbf{X} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X} - \boldsymbol{\mu})
+    &= \sum_{i=1}^p \frac{1}{\lambda_i}(\mathbf{X} - \boldsymbol{\mu})'\mathbf{e}_i \mathbf{e}_i'(\mathbf{X} - \boldsymbol{\mu}) \\
+    &= \sum_{i=1}^p \left[\frac{1}{\sqrt{\lambda_i}}\mathbf{e}_i'(\mathbf{X} - \boldsymbol{\mu})\right]^2
+     = \sum_{i=1}^p Z_i^2,
+\end{align*}
+với $Z_i = \frac{1}{\sqrt{\lambda_i}}\mathbf{e}_i'(\mathbf{X} - \boldsymbol{\mu})$. Đặt vector $\mathbf{Z}$ và ma trận biến đổi $\mathbf{A}$ cấp $p \times p$:
+\[
+    \mathbf{Z} = \begin{bmatrix} Z_1 \\ Z_2 \\ \vdots \\ Z_p \end{bmatrix}, \qquad
+    \mathbf{A} = \begin{bmatrix}
+        \frac{1}{\sqrt{\lambda_1}}\mathbf{e}_1' \\[4pt]
+        \frac{1}{\sqrt{\lambda_2}}\mathbf{e}_2' \\
+        \vdots \\
+        \frac{1}{\sqrt{\lambda_p}}\mathbf{e}_p'
+    \end{bmatrix},
+\]
+sao cho $\mathbf{Z} = \mathbf{A}(\mathbf{X} - \boldsymbol{\mu})$. Áp dụng Kết quả~\ref{res:4.3}, ta có $\mathbf{Z} \sim N_p(\mathbf{0}, \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$. Tính ma trận hiệp phương sai $\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}'$:
+\[
+    \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}'
+    = \begin{bmatrix}
+        \frac{1}{\sqrt{\lambda_1}}\mathbf{e}_1' \\[4pt]
+        \frac{1}{\sqrt{\lambda_2}}\mathbf{e}_2' \\
+        \vdots \\
+        \frac{1}{\sqrt{\lambda_p}}\mathbf{e}_p'
+      \end{bmatrix}
+      \left(\sum_{i=1}^p \lambda_i \mathbf{e}_i \mathbf{e}_i'\right)
+      \begin{bmatrix}
+        \frac{1}{\sqrt{\lambda_1}}\mathbf{e}_1 &
+        \frac{1}{\sqrt{\lambda_2}}\mathbf{e}_2 &
+        \cdots &
+        \frac{1}{\sqrt{\lambda_p}}\mathbf{e}_p
+      \end{bmatrix}.
+\]
+Phần tử ở vị trí $(j, k)$ của ma trận tích là:
+\[
+    \frac{1}{\sqrt{\lambda_j \lambda_k}}\sum_{i=1}^p \lambda_i (\mathbf{e}_j'\mathbf{e}_i)(\mathbf{e}_i'\mathbf{e}_k)
+    = \begin{cases}
+        \dfrac{\lambda_j}{\lambda_j} = 1, & j = k, \\[6pt]
+        0, & j \ne k,
+      \end{cases}
+\]
+do tính trực chuẩn của hệ vector riêng $\{\mathbf{e}_1, \ldots, \mathbf{e}_p\}$. Vì vậy $\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}' = \mathbf{I}_p$, tức $\mathbf{Z} \sim N_p(\mathbf{0}, \mathbf{I}_p)$. Theo Kết quả~\ref{res:4.5}\ref{res:4.5b}, các thành phần $Z_1, Z_2, \ldots, Z_p$ độc lập và cùng tuân theo phân phối $N(0, 1)$, suy ra:
+\[
+    (\mathbf{X} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X} - \boldsymbol{\mu}) = \sum_{i=1}^p Z_i^2 \sim \chi_p^2.
+\]
+
+    \item Đặt $Q = (\mathbf{X} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X} - \boldsymbol{\mu})$. Theo mệnh đề \ref{res:4.7a}, $Q \sim \chi_p^2$. Chọn $c^2 = \chi_p^2(\alpha)$ là phân vị trên mức $\alpha$ của phân phối $\chi_p^2$, ta có:
+\begin{align*}
+    P\big(\mathbf{X} \in V(\alpha)\big)
+    &= P\big((\mathbf{X} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X} - \boldsymbol{\mu}) \le \chi_p^2(\alpha)\big) \\
+    &= P\big(Q \le \chi_p^2(\alpha)\big) = 1 - \alpha.\qedhere
+\end{align*}
+\end{enumerate}
+\end{proof}
+
+\begin{ketqua}{8}\label{res:4.8}
+(\cite[Result~4.8]{JW}) Cho các vector ngẫu nhiên độc lập $\mathbf{X}_1, \ldots, \mathbf{X}_n$ với $\mathbf{X}_i \sim N_p(\boldsymbol{\mu}_i, \boldsymbol{\Sigma})$ ($i = 1, \ldots, n$). Đặt các tổ hợp tuyến tính $\mathbf{V}_1 = \sum_{i=1}^n c_i \mathbf{X}_i$ và $\mathbf{V}_2 = \sum_{i=1}^n b_i \mathbf{X}_i$. Khi đó:
+\[
+    \mathbf{V}_1 \sim N_p\left(\sum_{i=1}^n c_i \boldsymbol{\mu}_i,\; \left(\sum_{i=1}^n c_i^2\right)\boldsymbol{\Sigma}\right).
+\]
+Hơn nữa, vector ghép $[\mathbf{V}_1', \mathbf{V}_2']'$ tuân theo phân phối chuẩn $2p$ chiều với ma trận hiệp phương sai khối:
+\[
+    \begin{bmatrix}
+        \left(\sum_{i=1}^n c_i^2\right)\boldsymbol{\Sigma} & \left(\sum_{i=1}^n b_i c_i\right)\boldsymbol{\Sigma} \\[4pt]
+        \left(\sum_{i=1}^n b_i c_i\right)\boldsymbol{\Sigma} & \left(\sum_{i=1}^n b_i^2\right)\boldsymbol{\Sigma}
+    \end{bmatrix},
+\]
+do đó $\mathbf{V}_1$ và $\mathbf{V}_2$ độc lập khi và chỉ khi $\sum_{i=1}^n b_i c_i = 0$.
+\end{ketqua}
+
+\begin{proof}
+Vì các vector $\mathbf{X}_1, \ldots, \mathbf{X}_n$ độc lập và cùng có phân phối chuẩn $p$ chiều, áp dụng lặp Kết quả~\ref{res:4.5}\ref{res:4.5c}, vector ghép $\mathbf{X}^*$ có phân phối chuẩn $np$ chiều:
+\[
+    \mathbf{X}^* = \begin{bmatrix} \mathbf{X}_1' & \mathbf{X}_2' & \cdots & \mathbf{X}_n' \end{bmatrix}'
+    \sim N_{np}(\boldsymbol{\mu}^*, \boldsymbol{\Sigma}_{\mathbf{X}}),
+\]
+trong đó $\boldsymbol{\mu}^* = [\boldsymbol{\mu}_1', \ldots, \boldsymbol{\mu}_n']'$ và $\boldsymbol{\Sigma}_{\mathbf{X}} = \diag(\boldsymbol{\Sigma}, \ldots, \boldsymbol{\Sigma})$ là ma trận đường chéo khối cấp $np \times np$.
+
+Đặt các ma trận hệ số $\mathbf{C}, \mathbf{B}$ cấp $p \times np$ và ma trận khối $\mathbf{A}$ cấp $2p \times np$:
+\[
+    \mathbf{A} = \begin{bmatrix} \mathbf{C} \\[4pt] \mathbf{B} \end{bmatrix}
+    = \begin{bmatrix}
+        c_1 \mathbf{I}_p & c_2 \mathbf{I}_p & \cdots & c_n \mathbf{I}_p \\[4pt]
+        b_1 \mathbf{I}_p & b_2 \mathbf{I}_p & \cdots & b_n \mathbf{I}_p
+      \end{bmatrix}.
+\]
+Khi đó hai tổ hợp tuyến tính được viết gọn qua phép nhân ma trận:
+\[
+    \mathbf{A}\mathbf{X}^*
+    = \begin{bmatrix} \mathbf{C}\mathbf{X}^* \\[2pt] \mathbf{B}\mathbf{X}^* \end{bmatrix}
+    = \begin{bmatrix} \sum_{i=1}^n c_i \mathbf{X}_i \\[4pt] \sum_{i=1}^n b_i \mathbf{X}_i \end{bmatrix}
+    = \begin{bmatrix} \mathbf{V}_1 \\[2pt] \mathbf{V}_2 \end{bmatrix}.
+\]
+
+Theo Kết quả~\ref{res:4.3}, vector $\begin{bmatrix}\mathbf{V}_1 \\ \mathbf{V}_2\end{bmatrix} = \mathbf{A}\mathbf{X}^*$ tuân theo phân phối $N_{2p}(\mathbf{A}\boldsymbol{\mu}^*, \mathbf{A}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{A}')$, với:
+\[
+    \mathbf{A}\boldsymbol{\mu}^*
+    = \begin{bmatrix} \sum_{i=1}^n c_i \boldsymbol{\mu}_i \\[6pt] \sum_{i=1}^n b_i \boldsymbol{\mu}_i \end{bmatrix}
+\]
+và các khối của $\mathbf{A}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{A}' = \begin{bmatrix}\mathbf{C}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{C}' & \mathbf{C}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{B}' \\ \mathbf{B}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{C}' & \mathbf{B}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{B}'\end{bmatrix}$ được tính trực tiếp:
+\begin{align*}
+    \mathbf{C}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{C}'
+    &= \sum_{i=1}^n (c_i \mathbf{I}_p)\boldsymbol{\Sigma}(c_i \mathbf{I}_p)'
+     = \left(\sum_{i=1}^n c_i^2\right)\boldsymbol{\Sigma}, \\
+    \mathbf{B}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{B}'
+    &= \sum_{i=1}^n (b_i \mathbf{I}_p)\boldsymbol{\Sigma}(b_i \mathbf{I}_p)'
+     = \left(\sum_{i=1}^n b_i^2\right)\boldsymbol{\Sigma}, \\
+    \mathbf{C}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{B}'
+    &= \sum_{i=1}^n (c_i \mathbf{I}_p)\boldsymbol{\Sigma}(b_i \mathbf{I}_p)'
+     = \left(\sum_{i=1}^n b_i c_i\right)\boldsymbol{\Sigma}.
+\end{align*}
+Do đó:
+\[
+    \mathbf{A}\boldsymbol{\Sigma}_{\mathbf{X}}\mathbf{A}'
+    = \begin{bmatrix}
+        \left(\sum_{i=1}^n c_i^2\right)\boldsymbol{\Sigma} & \left(\sum_{i=1}^n b_i c_i\right)\boldsymbol{\Sigma} \\[6pt]
+        \left(\sum_{i=1}^n b_i c_i\right)\boldsymbol{\Sigma} & \left(\sum_{i=1}^n b_i^2\right)\boldsymbol{\Sigma}
+      \end{bmatrix}.
+\]
+Trích khối biên thứ nhất theo Kết quả~\ref{res:4.4}, ta thu được:
+\[
+    \mathbf{V}_1 \sim N_p\left(\sum_{i=1}^n c_i \boldsymbol{\mu}_i,\; \left(\sum_{i=1}^n c_i^2\right)\boldsymbol{\Sigma}\right).
+\]
+Cuối cùng, theo Kết quả~\ref{res:4.5}\ref{res:4.5b}, $\mathbf{V}_1$ và $\mathbf{V}_2$ độc lập khi và chỉ khi:
+\[
+    \Cov(\mathbf{V}_1, \mathbf{V}_2) = \left(\sum_{i=1}^n b_i c_i\right)\boldsymbol{\Sigma} = \mathbf{0}.
+\]
+Vì $\boldsymbol{\Sigma} \succ 0$ (khác ma trận không), điều kiện này tương đương với $\sum_{i=1}^n b_i c_i = 0$.
+\end{proof}
+
+\begin{example}[Tổ hợp tuyến tính các vector chuẩn độc lập {\cite[Example~4.8]{JW}}]\label{ex:ch1-48}
+Cho $\mathbf{X}_1, \mathbf{X}_2, \mathbf{X}_3, \mathbf{X}_4$ độc lập, cùng tuân theo $N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với:
+\[
+    \boldsymbol{\mu} = \begin{bmatrix} 3 \\ -1 \\ 1 \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix} 3 & -1 & 1 \\ -1 & 1 & 0 \\ 1 & 0 & 2 \end{bmatrix}.
+\]
+\begin{enumerate}
+    \item Xét $\mathbf{V}_1 = \frac{1}{2}(\mathbf{X}_1 + \mathbf{X}_2 + \mathbf{X}_3 + \mathbf{X}_4)$. Với các hệ số $c_i = \frac{1}{2}$ ($i = 1, \ldots, 4$), ta có $\sum_{i=1}^4 c_i = 2$ và $\sum_{i=1}^4 c_i^2 = 1$. Theo Kết quả~\ref{res:4.8}:
+    \[
+        E[\mathbf{V}_1] = 2\boldsymbol{\mu} = \begin{bmatrix} 6 \\ -2 \\ 2 \end{bmatrix}, \qquad
+        \Cov(\mathbf{V}_1) = 1 \cdot \boldsymbol{\Sigma} = \begin{bmatrix} 3 & -1 & 1 \\ -1 & 1 & 0 \\ 1 & 0 & 2 \end{bmatrix}.
+    \]
+    \item Xét $\mathbf{V}_2 = \mathbf{X}_1 + \mathbf{X}_2 + \mathbf{X}_3 - 3\mathbf{X}_4$. Với vector hệ số $\mathbf{b} = [1, 1, 1, -3]'$, ta có $\sum_{i=1}^4 b_i = 0$ và $\sum_{i=1}^4 b_i^2 = 12$. Theo Kết quả~\ref{res:4.8}:
+    \[
+        E[\mathbf{V}_2] = 0 \cdot \boldsymbol{\mu} = \mathbf{0}, \qquad
+        \Cov(\mathbf{V}_2) = 12\boldsymbol{\Sigma} = \begin{bmatrix} 36 & -12 & 12 \\ -12 & 12 & 0 \\ 12 & 0 & 24 \end{bmatrix}.
+    \]
+    \item Kiểm tra tính độc lập giữa $\mathbf{V}_1$ và $\mathbf{V}_2$:
+    \[
+        \sum_{i=1}^4 b_i c_i = \frac{1}{2}(1 + 1 + 1 - 3) = 0
+        \implies \Cov(\mathbf{V}_1, \mathbf{V}_2) = \mathbf{0}.
+    \]
+    Theo Kết quả~\ref{res:4.5}\ref{res:4.5b} (hay Kết quả~\ref{res:4.8}), $\mathbf{V}_1$ và $\mathbf{V}_2$ độc lập với nhau.
+\end{enumerate}
+\end{example}
+
+\end{document}

@@ -1,0 +1,254 @@
+\documentclass[../Main.tex]{subfiles}
+\begin{document}
+
+% =========================================================
+Khi cỡ mẫu đủ lớn và phương pháp chỉ dựa vào hành vi của $\overline{\mathbf{X}}$ hay khoảng cách thống kê, giả thiết chuẩn cho từng quan sát không còn quá khắt khe \cite[Sec.~4.5]{JW}. Tuy nhiên, trong phần lớn bài toán phân tích nhiều biến, độ tin cậy của các kết luận thống kê vẫn phụ thuộc vào mức độ phù hợp của dữ liệu với phân phối chuẩn nhiều chiều $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ \cites[Sec.~4.6]{JW}{Gnanadesikan}. Vì vậy, ta cần các công cụ để phát hiện những sai lệch đáng kể khỏi giả thiết chuẩn.
+
+Dựa trên hai đặc trưng của phân phối chuẩn nhiều chiều, ta biết rằng mọi tổ hợp tuyến tính $\mathbf{a}'\mathbf{X}$ đều có phân phối chuẩn một chiều (Kết quả~\ref{res:4.2}) và các đường đồng mức mật độ $(\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}) = c^2$ có dạng ellipsoid. Do đó, việc kiểm tra tính chuẩn của dữ liệu được thực hiện qua hai bước bổ trợ nhau:
+\begin{enumerate}
+    \item \textbf{Đồ thị Q-Q (1 chiều):} đánh giá tính chuẩn của từng biến thành phần $X_i$ (các phân phối biên).
+    \item \textbf{Đồ thị Chi bình phương ($p$ chiều):} đánh giá phân phối đồng thời của vector $\mathbf{X}$ dựa trên bình phương khoảng cách thống kê $d_j^2$.
+\end{enumerate}
+Lưu ý rằng các phân phối biên chuẩn chưa đủ bảo đảm phân phối đồng thời là chuẩn nhiều chiều (xem Chú ý~\ref{rem:ch1-bien}). Tuy nhiên, trong thực hành, việc kết hợp kiểm tra một chiều, hai chiều và đồ thị Chi bình phương thường đủ tin cậy để phát hiện các sai lệch nghiêm trọng \cites[Sec.~4.6]{JW}{Gnanadesikan}.
+
+% =========================================================
+\section{Đánh giá tính chuẩn của các phân phối biên một chiều}
+\label{sec:ch5-qqplot}
+
+\subsection{Kiểm tra sơ bộ và cơ sở của đồ thị Q-Q}
+
+Dựa vào quy tắc xác suất quanh trung tâm của phân phối chuẩn một chiều (Hình~\ref{fig:ch1-normal1d}, làm tròn $0.683$ và $0.954$), trước khi dựng đồ thị ta có thể kiểm tra sơ bộ tỷ lệ quan sát thực tế $\hat{p}_1$ nằm trong $[\overline{x}-s, \overline{x}+s]$ và $\hat{p}_2$ nằm trong $[\overline{x}-2s, \overline{x}+2s]$ theo quy tắc ba lần sai số chuẩn:
+\begin{align*}
+    |\hat{p}_1 - 0.683| &> 3\sqrt{\frac{0.683(1-0.683)}{n}} \\
+    \text{hoặc} \qquad |\hat{p}_2 - 0.954| &> 3\sqrt{\frac{0.954(1-0.954)}{n}}.
+\end{align*}
+Tuy nhiên, phép kiểm tra này chỉ phản ánh mức độ tập trung quanh trung tâm mà không thể hiện hình dạng ở hai đuôi phân phối. Để đánh giá toàn diện hơn, ta sử dụng đồ thị Q-Q (\textit{Quantile--Quantile plot}) \cite{JW, Gnanadesikan}.
+
+\subsection{Quy trình dựng đồ thị Q-Q và kiểm định bằng hệ số \texorpdfstring{$r_Q$}{rQ}}
+
+Xét $n$ quan sát $x_1, \ldots, x_n$ của một biến $X_i$. Quy trình dựng đồ thị Q-Q gồm ba bước:
+\begin{enumerate}
+    \item \textbf{Sắp xếp thứ tự và gán xác suất tích lũy:} Sắp xếp các quan sát tăng dần thành các phân vị mẫu $x_{(1)} \le x_{(2)} \le \cdots \le x_{(n)}$ và gán xác suất tích lũy:
+    \[
+        p_{(j)} = \frac{j - 0.5}{n}, \qquad j = 1, \ldots, n.
+    \]
+    Việc hiệu chỉnh $-0.5$ bảo đảm $p_{(j)} \in (0,1)$, giúp giá trị lớn nhất $p_{(n)} = (n-0.5)/n < 1$ có phân vị chuẩn tắc hữu hạn ở bước sau.
+    \item \textbf{Tính phân vị chuẩn tắc lý thuyết:} Xác định $q_{(j)} = \Phi^{-1}(p_{(j)})$ sao cho $P(Z \le q_{(j)}) = p_{(j)}$ với $Z \sim N(0,1)$.
+    \item \textbf{Vẽ đồ thị và kiểm tra độ thẳng:} Vẽ $n$ điểm $(q_{(j)}, x_{(j)})$ trên mặt phẳng tọa độ. Nếu $X \sim N(\mu, \sigma^2)$ thì $x_{(j)} \approx \mu + \sigma q_{(j)}$, nên các điểm sẽ bám sát đường thẳng tham chiếu $x = \overline{x} + s q$.
+\end{enumerate}
+
+Để đo định lượng mức độ thẳng của đồ thị Q-Q, ta dùng hệ số tương quan Pearson giữa các phân vị mẫu $x_{(j)}$ và các phân vị chuẩn lý thuyết $q_{(j)}$. Với cách chọn $p_{(j)} = \frac{j-0.5}{n}$, các phân vị chuẩn lý thuyết có tính đối xứng:
+\[
+    q_{(n+1-j)} = -q_{(j)} \implies \sum_{j=1}^n q_{(j)} = 0.
+\]
+Do đó, hệ số tương quan Pearson rút gọn thành:
+\begin{equation}\label{eq:ch5-rQ}
+    r_Q = \frac{\sum_{j=1}^n (x_{(j)} - \overline{x}) q_{(j)}}{\sqrt{\sum_{j=1}^n (x_{(j)} - \overline{x})^2 \sum_{j=1}^n q_{(j)}^2}}.
+\end{equation}
+Hệ số $r_Q$ đo mức độ tuyến tính giữa các phân vị mẫu và các phân vị chuẩn lý thuyết. Nếu các điểm trên đồ thị Q-Q nằm gần một đường thẳng, $r_Q$ sẽ gần $1$.
+
+Đồ thị Q-Q cung cấp đánh giá trực quan, còn $r_Q$ cung cấp thước đo định lượng. Ta so sánh $r_Q$ với giá trị tới hạn $r_{c,\alpha}$ tương ứng với cỡ mẫu $n$ và mức ý nghĩa $\alpha$ (Bảng~\ref{tab:ch5-rQcrit}) trong kiểm định một phía (chỉ khi $r_Q$ nhỏ hơn giá trị tới hạn mới có bằng chứng bác bỏ) \cite{JW, Filliben, LooneyGulledge}:
+\[
+    \textbf{Bác bỏ giả thuyết chuẩn ở mức ý nghĩa } \alpha \iff r_Q < r_{c,\alpha}.
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Giá trị tới hạn $r_{c,\alpha}$ cho kiểm định đồ thị Q-Q \cite{LooneyGulledge, JW}.}
+\label{tab:ch5-rQcrit}
+\small
+\begin{tabular}{crrrrr}
+\toprule
+\rowcolor{fami!8} $n$ & $\alpha=0.10$ & $\alpha=0.05$ & $\alpha=0.025$ & $\alpha=0.01$ & $\alpha=0.005$ \\
+\midrule
+5   & 0.903 & 0.880 & 0.865 & 0.826 & 0.807 \\
+10  & 0.934 & 0.918 & 0.901 & 0.879 & 0.862 \\
+16  & 0.953 & 0.941 & 0.929 & 0.913 & 0.899 \\
+20  & 0.960 & 0.951 & 0.940 & 0.926 & 0.916 \\
+30  & 0.971 & 0.964 & 0.957 & 0.947 & 0.939 \\
+50  & 0.981 & 0.977 & 0.972 & 0.966 & 0.961 \\
+100 & 0.989 & 0.987 & 0.985 & 0.982 & 0.979 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Đồ thị Q-Q cho doanh thu 10 công ty đa quốc gia]\label{ex:ch5-qqX1}
+Xét biến doanh thu $X_1$ (tỷ USD) của $n=10$ công ty lớn nhất thế giới \cite[Exercise~1.4]{JW} (xem đầy đủ ba biến tại Bảng~\ref{tab:ch5-ex425data}). Sắp xếp tăng dần và tính $p_{(j)}$, $q_{(j)}$ cho kết quả ở Bảng~\ref{tab:ch5-qqX1} và đồ thị Hình~\ref{fig:ch5-qqX1}.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng tính đồ thị Q-Q cho biến doanh thu $X_1$ ($n=10$).}
+\label{tab:ch5-qqX1}
+\small
+\begin{tabular}{clrrr}
+\toprule
+\rowcolor{fami!8} $j$ & Công ty & $x_{(j)}$ & $p_{(j)}$ & $q_{(j)}$ \\
+\midrule
+1  & HSBC Group          & 62.97  & 0.05 & $-1.6449$ \\
+2  & Bank of America     & 65.45  & 0.15 & $-1.0364$ \\
+3  & ING Group           & 92.01  & 0.25 & $-0.6745$ \\
+4  & American Intl Group & 95.04  & 0.35 & $-0.3853$ \\
+5  & Citigroup           & 108.28 & 0.45 & $-0.1257$ \\
+6  & General Electric    & 152.36 & 0.55 & $0.1257$  \\
+7  & Toyota Motor        & 165.68 & 0.65 & $0.3853$  \\
+8  & ExxonMobil          & 263.99 & 0.75 & $0.6745$  \\
+9  & Royal Dutch/Shell   & 265.19 & 0.85 & $1.0364$  \\
+10 & BP                  & 285.06 & 0.95 & $1.6449$  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Do tính đối xứng của $p_{(j)} = (j-0.5)/n$, các giá trị $q_{(j)}$ trong Bảng~\ref{tab:ch5-qqX1} thỏa mãn kiểm tra $\sum_{j=1}^{10} q_{(j)} = 0$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{qqplot_X1_v2.png}
+    \caption{Đồ thị Q-Q của biến doanh thu $X_1$ ($n=10$) cùng đường thẳng tham chiếu.}
+    \label{fig:ch5-qqX1}
+\end{figure}
+
+Tính theo \eqref{eq:ch5-rQ}, ta thu được $r_Q \approx 0.9372$. So với Bảng~\ref{tab:ch5-rQcrit} tại $n=10$, ta có $r_Q = 0.9372 > 0.934 = r_{c,0.10}$ và $r_Q > 0.918 = r_{c,0.05}$. Do đó, ta \textbf{không bác bỏ} giả thuyết phân phối biên của $X_1$ là chuẩn một chiều ở cả mức ý nghĩa $10\%$ và $5\%$. Tuy nhiên, đây mới chỉ là kết luận cho riêng phân phối biên của $X_1$.
+\end{example}
+
+% =========================================================
+\section{Đánh giá tính chuẩn nhiều chiều bằng đồ thị Chi bình phương}
+\label{sec:ch5-chi2plot}
+
+\subsection{Cơ sở lý thuyết}
+
+Với vector $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ có hàm mật độ \eqref{eq:ch1-mvn}, theo Kết quả~\ref{res:4.7}\ref{res:4.7a} (khi $|\boldsymbol{\Sigma}| > 0$), bình phương khoảng cách thống kê tuân theo phân phối Chi bình phương $p$ bậc tự do:
+\[
+    (\mathbf{X}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X}-\boldsymbol{\mu}) \sim \chi_p^2.
+\]
+Trong thực hành, ta thay $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$ bằng ước lượng mẫu $\overline{\mathbf{x}}$ và $\mathbf{S}$ để tính bình phương khoảng cách thống kê mẫu \cite{Mahalanobis}:
+\[
+    d_j^2 = (\mathbf{x}_j-\overline{\mathbf{x}})'\mathbf{S}^{-1}(\mathbf{x}_j-\overline{\mathbf{x}}), \qquad j = 1, \ldots, n.
+\]
+Khi cỡ mẫu đủ lớn so với số chiều, các giá trị $d_j^2$ được dùng như đại lượng quan sát để đối chiếu với phân vị $\chi_p^2$. Quy trình dựng đồ thị Chi bình phương gồm bốn bước \cite[Sec.~4.6]{JW}:
+\begin{enumerate}
+    \item \textbf{Tính $\overline{\mathbf{x}}$, $\mathbf{S}$ và $d_j^2$:} Tính trung bình mẫu và ma trận hiệp phương sai mẫu:
+    \begin{align*}
+        \overline{\mathbf{x}} &= \frac{1}{n}\sum_{j=1}^n \mathbf{x}_j, \\
+        \mathbf{S} &= \frac{1}{n-1}\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'.
+    \end{align*}
+    Với mỗi quan sát $\mathbf{x}_j$, tính bình phương khoảng cách thống kê mẫu:
+    \[
+        d_j^2 = (\mathbf{x}_j-\overline{\mathbf{x}})'\mathbf{S}^{-1}(\mathbf{x}_j-\overline{\mathbf{x}}), \qquad j = 1, \ldots, n.
+    \]
+    \textit{Ý nghĩa:} $\mathbf{S}^{-1}$ chuẩn hóa độ lệch theo phương sai và xét đến sự tương quan giữa các biến.
+    \item \textbf{Sắp xếp tăng dần:} $d_{(1)}^2 \le d_{(2)}^2 \le \cdots \le d_{(n)}^2$.
+    \item \textbf{Tính phân vị $\chi_p^2$ lý thuyết:} Với $p_{(j)} = \frac{j-0.5}{n}$, xác định phân vị lý thuyết tại xác suất tích lũy (đuôi trái) $p_{(j)}$, tương đương phân vị trên (đuôi phải) mức $1 - p_{(j)}$ của $\chi_p^2$ \cite[Sec.~4.6]{JW}:
+    \[
+        q_{c,p}\big(p_{(j)}\big) = \chi_p^2\big(1 - p_{(j)}\big), \qquad j = 1, \ldots, n.
+    \]
+    Riêng trường hợp $p=2$, hàm phân phối tích lũy của $\chi_2^2$ là $F(x) = 1 - e^{-x/2}$. Đặt:
+    \[
+        P = 1 - e^{-q_{c,2}(P)/2},
+    \]
+    suy ra:
+    \[
+        q_{c,2}(P) = -2\ln(1-P).
+    \]
+    \item \textbf{Vẽ đồ thị và đánh giá:} Vẽ các điểm $\big(q_{c,p}(p_{(j)}),\, d_{(j)}^2\big)$ đối chiếu với đường tham chiếu $y = x$:
+    \begin{itemize}
+        \item \emph{Đường thẳng gần $y = x$:} Dữ liệu phù hợp với phân phối chuẩn nhiều chiều.
+        \item \emph{Dạng cong hệ thống:} Dữ liệu có sai lệch khỏi tính chuẩn nhiều chiều.
+        \item \emph{Điểm nằm xa phía trên:} Ứng viên ngoại lai do bình phương khoảng cách thống kê lớn.
+    \end{itemize}
+    Ngoài ra, theo \emph{tiêu chí hỗ trợ $50\%$}, ta kiểm tra xem khoảng một nửa số quan sát có thỏa mãn $d_j^2 \le q_{c,p}(0.50)$ hay không. Riêng trường hợp $p=2$:
+    \[
+        q_{c,2}(0.50) = -2\ln(1 - 0.50) = 2\ln 2 \approx 1.3863.
+    \]
+\end{enumerate}
+
+\begin{baitap}{4.25 \cite[Exercise~4.25]{JW}}\label{bt:425}
+
+Sử dụng đầy đủ $p=3$ biến của $10$ công ty lớn nhất thế giới \cite[Exercise~1.4]{JW}: Doanh thu ($X_1$), Lợi nhuận ($X_2$) và Tổng tài sản ($X_3$), đơn vị tỷ USD. Dựng đồ thị Chi bình phương với các phân vị $\chi_3^2$ đề cho: $0.3518$, $0.7978$, $1.2125$, $1.6416$, $2.1095$, $2.6430$, $3.2831$, $4.1083$, $5.3170$, $7.8147$.
+
+\noindent\textbf{Lời giải.} Từ dữ liệu gốc ở Bảng~\ref{tab:ch5-ex425data}, ta tính được:
+\begin{align*}
+    \overline{\mathbf{x}} &= \begin{bmatrix} 155.603 \\ 14.704 \\ 710.911 \end{bmatrix}, \\
+    \mathbf{S} &= \begin{bmatrix}
+        7476.4533 & 303.6186 & -35575.9596 \\
+        303.6186 & 26.1903 & -1053.8274 \\
+        -35575.9596 & -1053.8274 & 237054.2700
+    \end{bmatrix},
+\end{align*}
+và ma trận nghịch đảo:
+\[
+    \mathbf{S}^{-1} \approx \begin{bmatrix}
+        8.6697\times 10^{-4} & -5.8643\times 10^{-3} & 1.0404\times 10^{-4} \\
+        -5.8643\times 10^{-3} & 8.6166\times 10^{-2} & -4.9703\times 10^{-4} \\
+        1.0404\times 10^{-4} & -4.9703\times 10^{-4} & 1.7623\times 10^{-5}
+    \end{bmatrix}.
+\]
+Tổng các khoảng cách thỏa mãn đẳng thức kiểm tra $\sum_{j=1}^{10} d_j^2 = 27.0000 = (n-1)p = 9 \times 3$. Sắp xếp $d_{(j)}^2$ tăng dần và đối chiếu với phân vị $\chi_3^2$ trong Bảng~\ref{tab:ch5-ex425sorted} (hai cột $q_{c,3}(p_{(j)})$ trùng khớp với sai số $< 10^{-4}$) cho đồ thị Chi bình phương ở Hình~\ref{fig:ch5-chisq}.
+
+\begin{table}[htbp]
+\centering
+\caption{Số liệu 10 công ty lớn nhất thế giới và bình phương khoảng cách thống kê.}
+\label{tab:ch5-ex425data}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\rowcolor{fami!8} Công ty & $x_{j1}$ (Doanh thu) & $x_{j2}$ (Lợi nhuận) & $x_{j3}$ (Tài sản) & $d_j^2$ \\
+\midrule
+Citigroup           & 108.28 & 17.05 & 1484.10 & 4.8364 \\
+General Electric    & 152.36 & 16.59 & 750.33  & 0.3142 \\
+American Intl Group & 95.04  & 10.91 & 766.42  & 1.2894 \\
+Bank of America     & 65.45  & 14.14 & 1110.46 & 2.0195 \\
+HSBC Group          & 62.97  & 9.52  & 1031.29 & 1.4073 \\
+ExxonMobil          & 263.99 & 25.33 & 195.26  & 4.9090 \\
+Royal Dutch/Shell   & 265.19 & 18.54 & 193.83  & 1.6418 \\
+BP                  & 285.06 & 15.73 & 191.11  & 4.3520 \\
+ING Group           & 92.01  & 8.10  & 1175.16 & 3.0411 \\
+Toyota Motor        & 165.68 & 11.13 & 211.15  & 3.1891 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng sắp xếp $d_{(j)}^2$ và đối chiếu phân vị $\chi_3^2$ lý thuyết ($n=10, p=3$).}
+\label{tab:ch5-ex425sorted}
+\small
+\begin{tabular}{clrrrr}
+\toprule
+\rowcolor{fami!8} $j$ & Công ty & $d_{(j)}^2$ & $p_{(j)}$ & $q_{c,3}(p_{(j)})$ tính được & $q_{c,3}(p_{(j)})$ đề cho \\
+\midrule
+1  & General Electric    & 0.3142 & 0.05 & 0.3518 & 0.3518 \\
+2  & American Intl Group & 1.2894 & 0.15 & 0.7978 & 0.7978 \\
+3  & HSBC Group          & 1.4073 & 0.25 & 1.2125 & 1.2125 \\
+4  & Royal Dutch/Shell   & 1.6418 & 0.35 & 1.6416 & 1.6416 \\
+5  & Bank of America     & 2.0195 & 0.45 & 2.1095 & 2.1095 \\
+6  & ING Group           & 3.0411 & 0.55 & 2.6430 & 2.6430 \\
+7  & Toyota Motor        & 3.1891 & 0.65 & 3.2831 & 3.2831 \\
+8  & BP                  & 4.3520 & 0.75 & 4.1083 & 4.1083 \\
+9  & Citigroup           & 4.8364 & 0.85 & 5.3170 & 5.3170 \\
+10 & ExxonMobil          & 4.9090 & 0.95 & 7.8147 & 7.8147 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{chisquare_plot_p3.png}
+    \caption{Đồ thị Chi bình phương dữ liệu 10 công ty ($p=3$).}
+    \label{fig:ch5-chisq}
+\end{figure}
+
+Trên Hình~\ref{fig:ch5-chisq}, 10 điểm nằm gần đường tham chiếu $y = x$, không xuất hiện đoạn cong hệ thống hay điểm tách biệt rõ rệt. Có đúng $5/10 = 50\%$ quan sát (General Electric, American Intl Group, HSBC Group, Royal Dutch/Shell, Bank of America) thỏa mãn $d_j^2 \le \chi_3^2(0.5) = 2.3660$, khớp với tiêu chí hỗ trợ $50\%$. Điểm có khoảng cách lớn nhất (ExxonMobil, $d^2 = 4.9090$) vẫn nhỏ hơn hẳn ngưỡng $\chi_3^2(0.05) = 7.8147$, nên không có ứng viên ngoại lai.
+\end{baitap}
+
+% =========================================================
+\section{Nhận xét về ảnh hưởng của cỡ mẫu}
+\label{sec:ch5-comau}
+
+Độ tin cậy của các phép kiểm tra trực quan (đồ thị Q-Q, đồ thị Chi bình phương) phụ thuộc mạnh vào cỡ mẫu $n$ \cite{JW, Gnanadesikan}:
+\begin{itemize}
+    \item \textbf{Khi $n$ nhỏ:} Phép kiểm tra chỉ đủ khả năng phát hiện các vi phạm rất nghiêm trọng (ngoại lai lớn, phân phối lệch mạnh). Một đồ thị thẳng ở cỡ mẫu nhỏ chỉ cho thấy dữ liệu không có sai lệch nghiêm trọng so với giả thiết chuẩn, chưa đủ khẳng định chắc chắn tính chuẩn.
+    \item \textbf{Khi $n$ lớn ($n - p > 25$):} Do hầu hết dữ liệu thực tế luôn có sai lệch nhỏ so với chuẩn lý tưởng, các phép kiểm định rất dễ bác bỏ giả thiết chuẩn ngay cả khi độ lệch không ảnh hưởng đáng kể đến kết luận thống kê.
+\end{itemize}
+Đối với tập dữ liệu $10$ công ty trên, vì $n - p = 7 \ll 25$, kết luận không phát hiện vi phạm chuẩn chỉ mang tính sơ bộ và cần được xem xét cẩn trọng khi thực hiện các phân tích tiếp theo hoặc kết hợp với phép biến đổi dữ liệu \cite[Sec.~4.8]{JW}.
+
+\end{document}

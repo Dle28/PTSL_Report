@@ -1,0 +1,308 @@
+\documentclass[../Main.tex]{subfiles}
+\begin{document}
+
+% =========================================================
+\section{Hàm hợp lý của phân phối chuẩn nhiều chiều}
+\label{sec:ch2-likelihood}
+
+\subsection{Mô hình xác suất và bài toán ước lượng hợp lý cực đại}
+
+Xét $n$ vector ngẫu nhiên $p$ chiều $\mathbf{X}_1, \mathbf{X}_2, \ldots, \mathbf{X}_n$. Ta giả thiết các vector này độc lập và cùng tuân theo phân phối chuẩn nhiều chiều:
+\[
+    \mathbf{X}_j \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma}), \qquad j = 1, 2, \ldots, n,
+\]
+trong đó $\boldsymbol{\mu} \in \mathbb{R}^p$ là vector kỳ vọng chưa biết và $\boldsymbol{\Sigma} \succ 0$ là ma trận hiệp phương sai chưa biết, đối xứng xác định dương \cite{JW}. Một mẫu quan sát được ký hiệu bởi $\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_n$, với trung bình mẫu ngẫu nhiên $\overline{\mathbf{X}} = \frac{1}{n}\sum_{j=1}^n \mathbf{X}_j$, trung bình mẫu quan sát $\overline{\mathbf{x}} = \frac{1}{n}\sum_{j=1}^n \mathbf{x}_j$ và ma trận hiệp phương sai mẫu:
+\[
+    \mathbf{S} = \frac{1}{n-1}\sum_{j=1}^n (\mathbf{X}_j - \overline{\mathbf{X}})(\mathbf{X}_j - \overline{\mathbf{X}})',
+\]
+có giá trị quan sát tương ứng là $\mathbf{s}$.
+
+Với các tham số $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$, hàm mật độ của một quan sát $\mathbf{x}_j$ được cho bởi \eqref{eq:ch1-mvn}. Vì các vector trong mẫu độc lập, hàm mật độ đồng thời của toàn bộ mẫu bằng tích mật độ của từng quan sát:
+\begin{equation}\label{eq:ch2-jointpdf}
+\begin{aligned}
+    f(\mathbf{x}_1, \ldots, \mathbf{x}_n; \boldsymbol{\mu}, \boldsymbol{\Sigma})
+    &= \prod_{j=1}^{n} \frac{1}{(2\pi)^{p/2}|\boldsymbol{\Sigma}|^{1/2}} \exp\left\{-\frac{1}{2}(\mathbf{x}_j-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}_j-\boldsymbol{\mu})\right\} \\
+    &= \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} \exp\left\{-\frac{1}{2}\sum_{j=1}^{n}(\mathbf{x}_j-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}_j-\boldsymbol{\mu})\right\}.
+\end{aligned}
+\end{equation}
+
+\begin{definition}[Hàm hợp lý {\cites[Sec.~4.3]{JW}[Sec.~3.2]{Anderson}[Sec.~6.1]{Hogg}}]\label{def:ch2-likelihood}
+Trước khi dữ liệu được quan sát, \eqref{eq:ch2-jointpdf} là hàm mật độ đồng thời của mẫu. Khi các giá trị số của các quan sát đã có sẵn ($\mathbf{x}_1, \ldots, \mathbf{x}_n$ được giữ cố định), biểu thức này được xem như một hàm của $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$, gọi là \textbf{hàm hợp lý}:
+\[
+    L(\boldsymbol{\mu}, \boldsymbol{\Sigma}) = f(\mathbf{x}_1, \ldots, \mathbf{x}_n; \boldsymbol{\mu}, \boldsymbol{\Sigma}).
+\]
+Cụ thể, hàm hợp lý được hình thành bằng cách đánh giá hàm mật độ đồng thời tại các giá trị quan sát cố định:
+\begin{equation}\label{eq:ch2-likelihood}
+    L(\boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} \exp\left\{-\frac{1}{2}\sum_{j=1}^{n}(\mathbf{x}_j-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}_j-\boldsymbol{\mu})\right\}.
+\end{equation}
+\end{definition}
+
+Khi mẫu quan sát được giữ cố định, kỹ thuật chọn $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$ sao cho hàm hợp lý $L(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ đạt giá trị lớn nhất được gọi là \textbf{phương pháp ước lượng hợp lý cực đại} (MLE). Các giá trị tham số tối đa hóa hàm hợp lý được gọi là các \textbf{giá trị ước lượng hợp lý cực đại}, và bài toán tối ưu được biểu diễn dưới dạng:
+\[
+    (\widehat{\boldsymbol{\mu}}, \widehat{\boldsymbol{\Sigma}}) = \underset{\boldsymbol{\mu}\in\mathbb{R}^p,\; \boldsymbol{\Sigma}\succ 0}{\operatorname{argmax}} L(\boldsymbol{\mu}, \boldsymbol{\Sigma}).
+\]
+
+\subsection{Các biến đổi hàm hợp lý}
+
+\begin{ketqua}{9}\label{res:4.9}
+Cho $\mathbf{A}$ là ma trận đối xứng $k \times k$ và $\mathbf{x}$ là vector $k \times 1$ \cite[Result~4.9]{JW}. Khi đó:
+\begin{enumerate}[label=(\alph*)]
+    \item\label{res:4.9a} $\mathbf{x}'\mathbf{A}\mathbf{x} = \tr(\mathbf{x}'\mathbf{A}\mathbf{x}) = \tr(\mathbf{A}\mathbf{x}\mathbf{x}')$.
+    \item\label{res:4.9b} $\tr(\mathbf{A}) = \sum_{i=1}^k \lambda_i$, trong đó $\lambda_1, \ldots, \lambda_k$ là các trị riêng của $\mathbf{A}$.
+\end{enumerate}
+\end{ketqua}
+
+\begin{proof}\leavevmode
+\begin{enumerate}[label=(\alph*)]
+    \item Vì $\mathbf{x}'(\mathbf{A}\mathbf{x})$ là đại lượng vô hướng nên bằng vết của chính nó. Áp dụng tính chất hoán vị vòng của vết $\tr(\mathbf{B}\mathbf{C}) = \tr(\mathbf{C}\mathbf{B})$ \cites[Result~2A.12]{JW}{HornJohnson}, ta được:
+\[
+    \mathbf{x}'(\mathbf{A}\mathbf{x}) = \tr\left[\mathbf{x}'(\mathbf{A}\mathbf{x})\right] = \tr\left[(\mathbf{A}\mathbf{x})\mathbf{x}'\right] = \tr(\mathbf{A}\mathbf{x}\mathbf{x}').
+\]
+    \item Sử dụng phân tích phổ $\mathbf{A} = \mathbf{P}'\boldsymbol{\Lambda}\mathbf{P}$, với $\mathbf{P}\mathbf{P}' = \mathbf{I}_k$ và $\boldsymbol{\Lambda} = \diag(\lambda_1, \ldots, \lambda_k)$, ta có:
+\[
+    \tr(\mathbf{A}) = \tr(\mathbf{P}'\boldsymbol{\Lambda}\mathbf{P}) = \tr(\boldsymbol{\Lambda}\mathbf{P}\mathbf{P}') = \tr(\boldsymbol{\Lambda}) = \sum_{i=1}^k \lambda_i.\qedhere
+\]
+\end{enumerate}
+\end{proof}
+
+Áp dụng Kết quả~\ref{res:4.9}\ref{res:4.9a} với $\mathbf{A} = \boldsymbol{\Sigma}^{-1}$ và thay $\mathbf{x}$ bởi $\mathbf{x}_j - \boldsymbol{\mu}$, sau đó lấy tổng theo $j = 1, \ldots, n$ cùng tính tuyến tính của vết:
+\begin{equation}\label{eq:ch2-trace}
+    \sum_{j=1}^n (\mathbf{x}_j - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}_j - \boldsymbol{\mu})
+    = \tr\left[\boldsymbol{\Sigma}^{-1}\left(\sum_{j=1}^n (\mathbf{x}_j - \boldsymbol{\mu})(\mathbf{x}_j - \boldsymbol{\mu})'\right)\right].
+\end{equation}
+Mặt khác, viết $\mathbf{x}_j - \boldsymbol{\mu} = (\mathbf{x}_j - \overline{\mathbf{x}}) + (\overline{\mathbf{x}} - \boldsymbol{\mu})$. Theo định nghĩa $\overline{\mathbf{x}} = \frac{1}{n}\sum_{j=1}^n \mathbf{x}_j$, tổng các độ lệch bằng $\mathbf{0}$:
+\[
+    \sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}}) = \sum_{j=1}^n \mathbf{x}_j - n\overline{\mathbf{x}} = n\overline{\mathbf{x}} - n\overline{\mathbf{x}} = \mathbf{0},
+\]
+nên các số hạng chéo triệt tiêu khi khai triển tổng:
+\begin{equation}\label{eq:ch2-decomp}
+    \sum_{j=1}^n (\mathbf{x}_j - \boldsymbol{\mu})(\mathbf{x}_j - \boldsymbol{\mu})'
+    = \sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})' + n(\overline{\mathbf{x}} - \boldsymbol{\mu})(\overline{\mathbf{x}} - \boldsymbol{\mu})'.
+\end{equation}
+Thay \eqref{eq:ch2-decomp} vào \eqref{eq:ch2-trace}, rồi dùng tính tuyến tính của vết và Kết quả~\ref{res:4.9}\ref{res:4.9a}, hàm hợp lý trở thành:
+\begin{equation}\label{eq:ch2-liktrace}
+\begin{aligned}
+    L(\boldsymbol{\mu}, \boldsymbol{\Sigma})
+    &= \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} \\
+    &\quad \times \exp\left\{-\frac{1}{2}\tr\left[\boldsymbol{\Sigma}^{-1}\left(\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'\right.\right.\right. \\
+    &\qquad\qquad\qquad \left.\left.\left. +\, n(\overline{\mathbf{x}} - \boldsymbol{\mu})(\overline{\mathbf{x}} - \boldsymbol{\mu})'\right)\right]\right\} \\
+    &= \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} \\
+    &\quad \times \exp\left\{-\frac{1}{2}\tr\left[\boldsymbol{\Sigma}^{-1}\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'\right]\right. \\
+    &\qquad\qquad \left. - \frac{n}{2}(\overline{\mathbf{x}} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\overline{\mathbf{x}} - \boldsymbol{\mu})\right\}.
+\end{aligned}
+\end{equation}
+Dạng tách \eqref{eq:ch2-liktrace} cho phép tối ưu hàm hợp lý lần lượt theo $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$.
+
+% =========================================================
+\section{Ước lượng hợp lý cực đại của \texorpdfstring{$\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$}{mu và Sigma}}
+\label{sec:ch2-mle}
+
+\begin{ketqua}{10}\label{res:4.10}
+Cho $\mathbf{B}$ là ma trận đối xứng xác định dương cấp $p \times p$ và $b > 0$ \cites[Result~4.10]{JW}[Sec.~3.2]{Anderson}. Khi đó, với mọi $\boldsymbol{\Sigma} \succ 0$:
+\[
+    \frac{1}{|\boldsymbol{\Sigma}|^b} \exp\left(-\frac{1}{2}\tr(\boldsymbol{\Sigma}^{-1}\mathbf{B})\right)
+    \le \frac{1}{|\mathbf{B}|^b}(2b)^{pb}\exp(-bp).
+\]
+Dấu bằng xảy ra duy nhất khi $\boldsymbol{\Sigma} = \frac{1}{2b}\mathbf{B}$.
+\end{ketqua}
+
+\begin{proof}
+Đặt $\mathbf{H} = \mathbf{B}^{1/2}\boldsymbol{\Sigma}^{-1}\mathbf{B}^{1/2}$, với $\mathbf{B}^{1/2}$ là căn bậc hai đối xứng của $\mathbf{B}$. Vì $\mathbf{B}^{1/2}$ và $\boldsymbol{\Sigma}^{-1}$ đều đối xứng nên $\mathbf{H}$ đối xứng. Với mọi vector $\mathbf{y} \ne \mathbf{0}$, do $\mathbf{B}^{1/2}$ khả nghịch nên $\mathbf{B}^{1/2}\mathbf{y} \ne \mathbf{0}$, suy ra:
+\[
+    \mathbf{y}'\mathbf{H}\mathbf{y} = (\mathbf{B}^{1/2}\mathbf{y})'\boldsymbol{\Sigma}^{-1}(\mathbf{B}^{1/2}\mathbf{y}) > 0,
+\]
+do đó $\mathbf{H} \succ 0$. Gọi $\eta_1, \ldots, \eta_p > 0$ là các trị riêng của $\mathbf{H}$. Theo Kết quả~\ref{res:4.9}\ref{res:4.9b}, tính hoán vị vòng của vết và tính chất định thức:
+\[
+    \tr(\boldsymbol{\Sigma}^{-1}\mathbf{B}) = \tr(\mathbf{H}) = \sum_{i=1}^p \eta_i, \qquad
+    \frac{|\mathbf{B}|}{|\boldsymbol{\Sigma}|} = |\mathbf{H}| = \prod_{i=1}^p \eta_i.
+\]
+Do đó:
+\[
+    \frac{1}{|\boldsymbol{\Sigma}|^b}\exp\left(-\frac{1}{2}\tr(\boldsymbol{\Sigma}^{-1}\mathbf{B})\right)
+    = \frac{1}{|\mathbf{B}|^b}\prod_{i=1}^p \eta_i^b e^{-\eta_i/2}.
+\]
+Xét hàm một biến $g(\eta) = \eta^b e^{-\eta/2}$ với $\eta > 0$. Lấy đạo hàm của $\ln g(\eta) = b\ln\eta - \frac{\eta}{2}$:
+\[
+    (\ln g)'(\eta) = \frac{b}{\eta} - \frac{1}{2}, \qquad
+    (\ln g)''(\eta) = -\frac{b}{\eta^2} < 0.
+\]
+Vì đạo hàm bậc hai luôn âm, $g(\eta)$ đạt cực đại duy nhất tại nghiệm $(\ln g)'(\eta) = 0$, tức $\eta = 2b$. Suy ra biểu thức đạt giá trị lớn nhất $\frac{1}{|\mathbf{B}|^b}(2b)^{pb}e^{-bp}$ khi và chỉ khi $\eta_1 = \cdots = \eta_p = 2b$. Vì $\mathbf{H}$ đối xứng, điều kiện này tương đương với $\mathbf{H} = 2b\mathbf{I}_p$. Thay lại định nghĩa của $\mathbf{H}$:
+\[
+    \mathbf{B}^{1/2}\boldsymbol{\Sigma}^{-1}\mathbf{B}^{1/2} = 2b\mathbf{I}_p
+    \implies \boldsymbol{\Sigma}^{-1} = 2b\mathbf{B}^{-1}
+    \implies \boldsymbol{\Sigma} = \frac{1}{2b}\mathbf{B}.\qedhere
+\]
+\end{proof}
+
+\begin{ketqua}{11}\label{res:4.11}
+Cho $\mathbf{X}_1, \ldots, \mathbf{X}_n$ là mẫu ngẫu nhiên từ tổng thể chuẩn $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ \cites[Result~4.11]{JW}[Theorem~3.2.1]{Anderson}. Khi đó:
+\[
+    \widehat{\boldsymbol{\mu}} = \overline{\mathbf{X}} = \frac{1}{n}\sum_{j=1}^n \mathbf{X}_j, \qquad
+    \widehat{\boldsymbol{\Sigma}} = \frac{1}{n}\sum_{j=1}^n (\mathbf{X}_j - \overline{\mathbf{X}})(\mathbf{X}_j - \overline{\mathbf{X}})' = \frac{n-1}{n}\mathbf{S}
+\]
+lần lượt là các ước lượng hợp lý cực đại của $\boldsymbol{\mu}$ và $\boldsymbol{\Sigma}$. Các giá trị quan sát tương ứng $\widehat{\boldsymbol{\mu}} = \overline{\mathbf{x}}$ và $\widehat{\boldsymbol{\Sigma}} = \frac{1}{n}\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'$ được gọi là các giá trị ước lượng hợp lý cực đại.
+\end{ketqua}
+
+\begin{proof}
+Cố định mẫu quan sát $\mathbf{x}_1, \ldots, \mathbf{x}_n$ và đặt:
+\[
+    \mathbf{B}_{\mathbf{x}} = \sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})', \qquad
+    Q(\boldsymbol{\mu}) = (\overline{\mathbf{x}} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\overline{\mathbf{x}} - \boldsymbol{\mu}).
+\]
+Từ \eqref{eq:ch2-liktrace}, hàm hợp lý được viết thành:
+\[
+    L(\boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} e^{-\frac{1}{2}\tr(\boldsymbol{\Sigma}^{-1}\mathbf{B}_{\mathbf{x}})} e^{-\frac{n}{2}Q(\boldsymbol{\mu})}.
+\]
+Vì $\boldsymbol{\Sigma}^{-1} \succ 0$ (theo Kết quả~\ref{res:4.1}), ta có:
+\[
+    Q(\boldsymbol{\mu}) \ge 0, \qquad Q(\boldsymbol{\mu}) = 0 \iff \boldsymbol{\mu} = \overline{\mathbf{x}}.
+\]
+Do vậy, với $\boldsymbol{\Sigma} \succ 0$ cố định, $L(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \le L(\overline{\mathbf{x}}, \boldsymbol{\Sigma})$, đạt dấu bằng duy nhất tại $\widehat{\boldsymbol{\mu}} = \overline{\mathbf{x}}$.
+
+Thay $\boldsymbol{\mu} = \overline{\mathbf{x}}$ vào hàm hợp lý, ta được:
+\[
+    L(\overline{\mathbf{x}}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} e^{-\frac{1}{2}\tr(\boldsymbol{\Sigma}^{-1}\mathbf{B}_{\mathbf{x}})}.
+\]
+Nhân tử $(2\pi)^{-np/2}$ không phụ thuộc vào $\boldsymbol{\Sigma}$. Áp dụng Kết quả~\ref{res:4.10} với $b = \frac{n}{2}$ và $\mathbf{B} = \mathbf{B}_{\mathbf{x}}$, ta thu được:
+\[
+    \widehat{\boldsymbol{\Sigma}} = \frac{1}{n}\mathbf{B}_{\mathbf{x}} = \frac{1}{n}\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'.
+\]
+Hai biểu thức $\widehat{\boldsymbol{\mu}}$ và $\widehat{\boldsymbol{\Sigma}}$ ở trên là các giá trị cố định đối với mẫu đã quan sát. Thay các quan sát cố định bằng mẫu ngẫu nhiên $\mathbf{X}_1, \ldots, \mathbf{X}_n$ và dùng định nghĩa của ma trận hiệp phương sai mẫu $\mathbf{S}$, ta thu được các hàm ước lượng:
+\[
+    \widehat{\boldsymbol{\mu}} = \overline{\mathbf{X}} \qquad \text{và} \qquad \widehat{\boldsymbol{\Sigma}} = \mathbf{S}_n = \frac{n-1}{n}\mathbf{S}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}[Hàm ước lượng và giá trị ước lượng]
+Cần phân biệt rõ: trước khi quan sát dữ liệu, $\overline{\mathbf{X}}$ và $\mathbf{S}_n = \frac{n-1}{n}\mathbf{S}$ là các đại lượng ngẫu nhiên gọi là \textbf{hàm ước lượng} (\textit{estimators}); sau khi thu được mẫu số liệu cụ thể, $\overline{\mathbf{x}}$ và $\frac{1}{n}\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'$ là các giá trị số cố định gọi là \textbf{giá trị ước lượng} (\textit{estimates}).
+\end{remark}
+
+% =========================================================
+\section{Các hệ quả của ước lượng hợp lý cực đại}
+\label{sec:ch2-hequa}
+
+\subsection{Giá trị cực đại và phương sai tổng quát}
+
+Tại các giá trị ước lượng hợp lý cực đại của mẫu quan sát, đặt $\mathbf{B} = \sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})' = n\widehat{\boldsymbol{\Sigma}}$. Khi đó $\tr(\widehat{\boldsymbol{\Sigma}}^{-1}\mathbf{B}) = \tr(n\mathbf{I}_p) = np$, nên:
+\begin{equation}\label{eq:ch2-Lmax1}
+    L(\widehat{\boldsymbol{\mu}}, \widehat{\boldsymbol{\Sigma}}) = \frac{1}{(2\pi)^{np/2}|\widehat{\boldsymbol{\Sigma}}|^{n/2}} e^{-np/2}.
+\end{equation}
+Vì $\widehat{\boldsymbol{\Sigma}} = \frac{n-1}{n}\mathbf{s}$ và theo tính chất định thức $|c\mathbf{A}| = c^p|\mathbf{A}|$ đối với ma trận $p \times p$, ta có:
+\[
+    |\widehat{\boldsymbol{\Sigma}}| = \left(\frac{n-1}{n}\right)^p |\mathbf{s}|.
+\]
+Thay vào \eqref{eq:ch2-Lmax1} thu được:
+\begin{equation}\label{eq:ch2-Lmax2}
+\begin{aligned}
+    L(\widehat{\boldsymbol{\mu}}, \widehat{\boldsymbol{\Sigma}})
+    &= \frac{1}{(2\pi)^{np/2}} \left(\frac{n}{n-1}\right)^{np/2} \frac{e^{-np/2}}{|\mathbf{s}|^{n/2}} \\
+    &= \left(\frac{n}{2\pi e(n-1)}\right)^{np/2} \frac{1}{|\mathbf{s}|^{n/2}}.
+\end{aligned}
+\end{equation}
+Thống kê $|\mathbf{S}|$ được gọi là \textbf{phương sai tổng quát} (\textit{generalized variance}), còn $|\mathbf{s}|$ là giá trị quan sát của nó \cite{JW}. Khi $n$ và $p$ cố định, $|\mathbf{s}|$ càng nhỏ thì giá trị cực đại của hàm hợp lý càng lớn; trong ứng dụng, $|\mathbf{S}|$ đo lường độ phân tán tổng thể (tỷ lệ với bình phương thể tích ellipsoid phân tán) và xuất hiện trực tiếp trong các kiểm định tỷ số hợp lý cho ma trận hiệp phương sai \cite[Theorem~7.5.1]{Anderson}.
+
+\subsection{Tính bất biến của ước lượng hợp lý cực đại}
+
+Nếu $h(\boldsymbol{\theta})$ là một hàm của tham số $\boldsymbol{\theta}$ và $\widehat{\boldsymbol{\theta}}$ là ước lượng hợp lý cực đại của $\boldsymbol{\theta}$, thì theo tính chất bất biến của ước lượng hợp lý cực đại \cites{Zehna}[Sec.~6.4]{Hogg}{JW}, ước lượng hợp lý cực đại của $h(\boldsymbol{\theta})$ là:
+\[
+    \widehat{h(\boldsymbol{\theta})} = h(\widehat{\boldsymbol{\theta}}).
+\]
+Ví dụ:
+\begin{enumerate}
+    \item Với $h(\boldsymbol{\mu}, \boldsymbol{\Sigma}) = \boldsymbol{\mu}'\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}$, ta có $\widehat{\boldsymbol{\mu}'\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}} = \widehat{\boldsymbol{\mu}}'\widehat{\boldsymbol{\Sigma}}^{-1}\widehat{\boldsymbol{\mu}}$.
+    \item Với độ lệch chuẩn của biến thứ $i$, $h(\boldsymbol{\Sigma}) = \sqrt{\sigma_{ii}}$, ta có $\widehat{\sqrt{\sigma_{ii}}} = \sqrt{\widehat{\sigma}_{ii}}$, trong đó $\widehat{\sigma}_{ii} = \frac{1}{n}\sum_{j=1}^n (X_{ji} - \overline{X}_i)^2$.
+\end{enumerate}
+
+% =========================================================
+\section{Thống kê đủ}
+\label{sec:ch2-sufficiency}
+
+\begin{definition}[Thống kê đủ {\cite[Def.~7.2.1]{Hogg}}]\label{def:ch2-suff}
+Cho mẫu ngẫu nhiên $\mathbf{X} = (\mathbf{X}_1, \ldots, \mathbf{X}_n)$ phụ thuộc vào tham số $\boldsymbol{\theta} \in \Theta$. Thống kê $T(\mathbf{X})$ được gọi là \textbf{thống kê đủ} cho $\boldsymbol{\theta}$ nếu phân phối có điều kiện của mẫu $\mathbf{X}$ khi biết $T(\mathbf{X}) = t$ không phụ thuộc vào $\boldsymbol{\theta}$ với mọi $t$:
+\[
+    P_{\boldsymbol{\theta}}\big(\mathbf{X} \in A \mid T(\mathbf{X}) = t\big) = P\big(\mathbf{X} \in A \mid T(\mathbf{X}) = t\big), \qquad \forall \boldsymbol{\theta} \in \Theta,
+\]
+với mọi biến cố $A$ thuộc không gian mẫu. Riêng với biến ngẫu nhiên liên tục có hàm mật độ đồng thời $f(\mathbf{x}_1, \ldots, \mathbf{x}_n; \boldsymbol{\theta})$, hàm mật độ có điều kiện
+\[
+    f_{\mathbf{X} \mid T=t}(\mathbf{x}_1, \ldots, \mathbf{x}_n) = \frac{f(\mathbf{x}_1, \ldots, \mathbf{x}_n; \boldsymbol{\theta})}{f_T(t; \boldsymbol{\theta})}
+\]
+không phụ thuộc vào $\boldsymbol{\theta}$.
+\end{definition}
+
+Trong thực hành, việc kiểm tra tính đủ trực tiếp từ phân phối có điều kiện thường phức tạp; thay vào đó, ta thường sử dụng tiêu chuẩn tương đương sau.
+
+\begin{theorem}[Định lý phân rã Fisher--Neyman {\cite[Theorem~7.2.1]{Hogg}}]\label{thm:ch2-fisher}
+Thống kê $T(\mathbf{X})$ là thống kê đủ cho $\boldsymbol{\theta}$ khi và chỉ khi hàm mật độ đồng thời của mẫu phân rã được dưới dạng:
+\[
+    f(\mathbf{x}_1, \ldots, \mathbf{x}_n; \boldsymbol{\theta}) = g\big(T(\mathbf{x}_1, \ldots, \mathbf{x}_n),\, \boldsymbol{\theta}\big) \cdot h(\mathbf{x}_1, \ldots, \mathbf{x}_n),
+\]
+trong đó:
+\begin{itemize}
+    \item $g\big(T(\mathbf{x}_1, \ldots, \mathbf{x}_n),\, \boldsymbol{\theta}\big) \ge 0$ là hàm phụ thuộc vào dữ liệu mẫu chỉ thông qua giá trị của thống kê $T(\mathbf{x}_1, \ldots, \mathbf{x}_n)$ và phụ thuộc vào tham số $\boldsymbol{\theta}$;
+    \item $h(\mathbf{x}_1, \ldots, \mathbf{x}_n) \ge 0$ là hàm chỉ phụ thuộc vào dữ liệu mẫu quan sát và không phụ thuộc vào tham số $\boldsymbol{\theta}$.
+\end{itemize}
+\end{theorem}
+
+Trong mô hình chuẩn nhiều chiều với tham số $\boldsymbol{\theta} = (\boldsymbol{\mu}, \boldsymbol{\Sigma})$, xét thống kê:
+\[
+    T(\mathbf{x}_1, \ldots, \mathbf{x}_n) = \left(\overline{\mathbf{x}},\; \sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'\right).
+\]
+Từ biểu thức \eqref{eq:ch2-liktrace}, hàm mật độ đồng thời phân rã thành:
+\begin{align*}
+    f(\mathbf{x}_1, \ldots, \mathbf{x}_n; \boldsymbol{\mu}, \boldsymbol{\Sigma})
+    &= \frac{1}{(2\pi)^{np/2}|\boldsymbol{\Sigma}|^{n/2}} \\
+    &\quad \times \exp\left\{-\frac{1}{2}\tr\left[\boldsymbol{\Sigma}^{-1}\left(\sum_{j=1}^n (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'\right.\right.\right. \\
+    &\qquad\qquad\qquad \left.\left.\left. +\, n(\overline{\mathbf{x}} - \boldsymbol{\mu})(\overline{\mathbf{x}} - \boldsymbol{\mu})'\right)\right]\right\} \\
+    &= g\big(T(\mathbf{x}_1, \ldots, \mathbf{x}_n),\, (\boldsymbol{\mu}, \boldsymbol{\Sigma})\big) \cdot h(\mathbf{x}_1, \ldots, \mathbf{x}_n),
+\end{align*}
+trong đó $g = L(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ chỉ phụ thuộc vào dữ liệu qua $T$, và $h(\mathbf{x}_1, \ldots, \mathbf{x}_n) = 1$ không phụ thuộc tham số. Theo Định lý~\ref{thm:ch2-fisher}:
+\[
+    \left(\overline{\mathbf{X}},\; \sum_{j=1}^n (\mathbf{X}_j - \overline{\mathbf{X}})(\mathbf{X}_j - \overline{\mathbf{X}})'\right)
+\]
+là thống kê đủ cho $(\boldsymbol{\mu}, \boldsymbol{\Sigma})$. Mặt khác, do $\sum_{j=1}^n (\mathbf{X}_j - \overline{\mathbf{X}})(\mathbf{X}_j - \overline{\mathbf{X}})' = (n-1)\mathbf{S}$, hai đại lượng này xác định duy nhất lẫn nhau (với $n > 1$) nên việc thay thế bởi $\mathbf{S}$ không làm mất thông tin. Vì vậy, cặp $(\overline{\mathbf{X}}, \mathbf{S})$ cũng là thống kê đủ cho $(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ \cites[Sec.~7.7]{Hogg}[Sec.~3.2]{Anderson}.
+
+Kết luận này phụ thuộc chặt chẽ vào giả thiết tổng thể có phân phối chuẩn nhiều chiều; đối với tổng thể không chuẩn, $(\overline{\mathbf{X}}, \mathbf{S})$ nói chung không chứa hết thông tin về phân phối \cite{JW}.
+
+% =========================================================
+\begin{baitap}{4.18 \cite[Exercise~4.18]{JW}}\label{bt:418}
+
+Tìm các giá trị ước lượng hợp lý cực đại của vector kỳ vọng $\boldsymbol{\mu}$ và ma trận hiệp phương sai $\boldsymbol{\Sigma}$ từ mẫu:
+\[
+    \mathbf{X} = \begin{pmatrix}
+        3 & 6 \\
+        4 & 4 \\
+        5 & 7 \\
+        4 & 7
+    \end{pmatrix},
+\]
+trong đó mỗi hàng của $\mathbf{X}$ là chuyển vị của một vector quan sát ($n=4$, $p=2$).
+
+\noindent\textbf{Lời giải.} Các vector quan sát là:
+\[
+    \mathbf{x}_1 = \begin{bmatrix} 3 \\ 6 \end{bmatrix}, \qquad
+    \mathbf{x}_2 = \begin{bmatrix} 4 \\ 4 \end{bmatrix}, \qquad
+    \mathbf{x}_3 = \begin{bmatrix} 5 \\ 7 \end{bmatrix}, \qquad
+    \mathbf{x}_4 = \begin{bmatrix} 4 \\ 7 \end{bmatrix}.
+\]
+Theo Kết quả~\ref{res:4.11}:
+\[
+    \widehat{\boldsymbol{\mu}} = \overline{\mathbf{x}} = \frac{1}{4}\sum_{j=1}^4 \mathbf{x}_j = \begin{bmatrix} 4 \\ 6 \end{bmatrix}.
+\]
+Mặt khác:
+\begin{align*}
+    \sum_{j=1}^4 (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'
+    &= \begin{bmatrix}-1\\0\end{bmatrix}\begin{bmatrix}-1 & 0\end{bmatrix}
+    + \begin{bmatrix}0\\-2\end{bmatrix}\begin{bmatrix}0 & -2\end{bmatrix} \\
+    &\quad + \begin{bmatrix}1\\1\end{bmatrix}\begin{bmatrix}1 & 1\end{bmatrix}
+    + \begin{bmatrix}0\\1\end{bmatrix}\begin{bmatrix}0 & 1\end{bmatrix}
+    = \begin{bmatrix} 2 & 1 \\ 1 & 6 \end{bmatrix}.
+\end{align*}
+Do đó ta thu được giá trị ước lượng hợp lý cực đại của $\boldsymbol{\Sigma}$:
+\[
+    \widehat{\boldsymbol{\Sigma}} = \frac{1}{4}\sum_{j=1}^4 (\mathbf{x}_j - \overline{\mathbf{x}})(\mathbf{x}_j - \overline{\mathbf{x}})'
+    = \begin{bmatrix} 1/2 & 1/4 \\ 1/4 & 3/2 \end{bmatrix}.
+\]
+
+\end{baitap}
+
+\end{document}

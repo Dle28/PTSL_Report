@@ -1,0 +1,382 @@
+\documentclass[../Main.tex]{subfiles}
+\begin{document}
+
+% =========================================================
+\section{Đặt vấn đề}
+\label{sec:ch7-datvande}
+
+Khi các bước kiểm tra tính chuẩn và ngoại lai cho thấy dữ liệu gốc vẫn lệch đáng kể khỏi phân phối chuẩn, việc áp dụng trực tiếp các phương pháp dựa trên giả thiết chuẩn có thể dẫn đến kết luận sai lệch. Một hướng xử lý hiệu quả là biến đổi dữ liệu sang thang đo mới nhằm đưa phân phối về gần chuẩn hơn và ổn định phương sai. Bảng~\ref{tab:ch7-basictrans} tổng hợp một số phép biến đổi cơ bản thường dùng \cite[Sec.~4.8]{JW}.
+
+\begin{table}[htbp]
+\centering
+\caption{Một số phép biến đổi cơ bản đưa dữ liệu về gần chuẩn.}
+\label{tab:ch7-basictrans}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ll}
+\toprule
+\rowcolor{fami!8} Dữ liệu ban đầu & Dữ liệu sau biến đổi \\
+\midrule
+1. Dữ liệu dạng đếm, $y$ & $\sqrt{y}$ \\
+2. Tỷ lệ, $\hat{p}$ & $\operatorname{logit}(\hat{p}) = \dfrac{1}{2}\ln\!\left(\dfrac{\hat{p}}{1-\hat{p}}\right)$ \\
+3. Hệ số tương quan, $r$ & Biến đổi Fisher $z(r) = \dfrac{1}{2}\ln\!\left(\dfrac{1+r}{1-r}\right)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba phép biến đổi trên xuất phát từ đặc điểm hình dạng và phương sai của từng loại dữ liệu:
+\begin{itemize}
+    \item \textbf{Dữ liệu tỷ lệ $\hat{p} \in [0,1]$:} Phép biến đổi $\operatorname{logit}(\hat{p})$ ánh xạ miền $[0,1]$ sang $(-\infty, +\infty)$, kéo giãn các giá trị gần $0$ và $1$ (nơi phương sai nhỏ) so với vùng gần $0.5$ (nơi phương sai lớn), giúp ổn định phương sai.
+    \item \textbf{Hệ số tương quan $r \in [-1,1]$:} Phân phối của $r$ bị lệch khi tiến gần $\pm 1$ và phương sai phụ thuộc vào tham số tương quan thực. Phép biến đổi Fisher $z(r)$ \cite{Fisher1921} mở rộng miền giá trị ra $(-\infty, +\infty)$ với phương sai tiệm cận $V(z) \approx \frac{1}{n-3}$ không phụ thuộc vào $\rho$ \cite[Sec.~4.2.3]{Anderson}.
+    \item \textbf{Dữ liệu dạng đếm $y \ge 0$:} Dữ liệu thực tế thường bị lệch phải và có phương sai tỷ lệ với giá trị trung bình. Phép biến đổi căn bậc hai $\sqrt{y}$ là trường hợp riêng đơn giản; tổng quát hơn, Box và Cox \cite{BoxCox} đề xuất họ phép biến đổi lũy thừa tham số hóa theo $\lambda$.
+\end{itemize}
+
+% =========================================================
+\section{Phép biến đổi lũy thừa Box--Cox một biến}
+\label{sec:ch7-boxcox1d}
+
+\subsection{Họ biến đổi Box--Cox}
+
+Giả sử biến ngẫu nhiên $X$ có kỳ vọng $E(X) = \mu$ và phương sai $V(X) = g(\mu)^2 \sigma_0^2$ phụ thuộc vào $\mu$. Ta cần tìm phép biến đổi trơn $Y = h(X)$ sao cho phương sai của $Y$ xấp xỉ hằng số. Khai triển Taylor bậc nhất quanh $\mu$ (phương pháp Delta \cite[Sec.~5.2.2, Example~5.3.7]{Hogg}) cho $h(X) \approx h(\mu) + h'(\mu)(X - \mu)$, suy ra:
+\[
+    V\big(h(X)\big) \approx \big(h'(\mu)\big)^2 V(X) = \big(h'(\mu)\big)^2 g(\mu)^2 \sigma_0^2.
+\]
+Để $V(h(X))$ không phụ thuộc vào $\mu$, tích $h'(\mu)g(\mu)$ phải bằng hằng số $k$, tức là:
+\[
+    h(\mu) = \int \frac{k}{g(\mu)}\,d\mu.
+\]
+Chẳng hạn, với biến ngẫu nhiên tuân theo phân phối Poisson có kỳ vọng và phương sai bằng nhau ($E(X) = V(X) = \mu$), ta có $g(\mu) = \mu^{1/2}$ ($\sigma_0 = 1$), cho $h(\mu) = 2k\sqrt{\mu} + C$; điều này lý giải vì sao phép biến đổi $\sqrt{y}$ ở Bảng~\ref{tab:ch7-basictrans} thường dùng cho dữ liệu dạng đếm. Với $g(\mu) = \mu$ ($\mu > 0$), ta thu được $h(\mu) = k\ln\mu + C$.
+
+Vì $V(aY + b) = a^2 V(Y)$ với mọi hằng số $a \neq 0$ và $b$, các phép biến đổi sai khác hằng số nhân và hằng số cộng đều tương đương nhau về mặt ổn định phương sai và giữ nguyên tính chuẩn. Tổng quát hơn, khi $g(\mu) = \mu^{1-\lambda}$ ($\mu > 0$), công thức trên trở thành:
+\[
+    h(\mu) = \int k\,\mu^{\lambda - 1}\,d\mu = \begin{cases}
+        k\dfrac{\mu^\lambda}{\lambda} + C, & \lambda \neq 0, \\[6pt]
+        k\ln\mu + C, & \lambda = 0.
+    \end{cases}
+\]
+Chọn hằng số nhân $k = 1$ và hằng số cộng $C = -1/\lambda$ khi $\lambda \neq 0$ (còn khi $\lambda = 0$ chọn $C = 0$), ta dẫn đến định nghĩa sau:
+
+\begin{definition}[Họ phép biến đổi Box--Cox {\cites{BoxCox}[Sec.~4.8]{JW}}]\label{def:ch7-boxcox}
+Với các quan sát dương $x > 0$, họ phép biến đổi lũy thừa liên tục Box--Cox \cite{BoxCox} được định nghĩa bởi:
+\begin{equation}\label{eq:ch7-boxcox}
+    x^{(\lambda)} = \begin{cases}
+        \dfrac{x^\lambda - 1}{\lambda}, & \lambda \neq 0, \\[6pt]
+        \ln x, & \lambda = 0.
+    \end{cases}
+\end{equation}
+\end{definition}
+
+Cách chọn cố định $k = 1$ và $C = -1/\lambda$ (thay vì giữ nguyên $x^\lambda$) mang lại ba tính chất giải tích thuận lợi:
+\begin{enumerate}
+    \item \textbf{Liên tục tại $\lambda = 0$:} Với $x > 0$, theo quy tắc L'Hôpital ta có $\lim_{\lambda \to 0}\frac{x^\lambda - 1}{\lambda} = \lim_{\lambda \to 0} x^\lambda \ln x = \ln x$, nên họ biến đổi liên tục theo $\lambda \in \mathbb{R}$ (trong khi $x^\lambda \to 1$ làm mất thông tin dữ liệu).
+    \item \textbf{Bảo toàn thứ tự dữ liệu:} Do $\frac{d}{dx}x^{(\lambda)} = x^{\lambda - 1} > 0$ với mọi $x > 0$ và mọi $\lambda \in \mathbb{R}$, hàm $x^{(\lambda)}$ luôn đồng biến tăng theo $x$ (kể cả khi $\lambda < 0$).
+    \item \textbf{Cố định điểm gốc và độ dốc tại $x = 1$:} Mọi đường cong trong họ đều đi qua $(1, 0)$ và có đạo hàm bằng $1$ tại $x = 1$.
+\end{enumerate}
+
+\begin{remark} \label{rem:ch7-pos}
+Phép biến đổi \eqref{eq:ch7-boxcox} yêu cầu $x > 0$. Nếu dữ liệu có chứa giá trị âm hoặc bằng $0$ ($\min_i x_i \le 0$), ta có thể cộng thêm một hằng số dương đủ lớn $c$ vào mọi quan sát trước khi biến đổi \cite[Sec.~4.8]{JW} (tức dịch $x_i$ thành $x_i + c$ với $c > -\min_i x_i$ để bảo đảm mọi giá trị sau khi dịch đều dương; trên thực tế nên chọn $c$ vừa đủ, ví dụ $c = 1 - \min_i x_i$ hoặc $c = -\min_i x_i + \varepsilon$ với $\varepsilon > 0$ nhỏ, vì kết quả $\hat{\lambda}$ phụ thuộc vào $c$ và việc chọn $c$ quá lớn sẽ làm giảm tác dụng điều chỉnh độ lệch của phép biến đổi), hoặc sử dụng họ biến đổi mở rộng Yeo--Johnson \cite{YeoJohnson}.
+\end{remark}
+
+\subsection{Xác định tham số \texorpdfstring{$\lambda$}{lambda} bằng hợp lý cực đại}
+
+Giả sử tồn tại tham số $\lambda$ sao cho biến sau biến đổi $Y = X^{(\lambda)}$ tuân theo (xấp xỉ) phân phối chuẩn $N(\mu, \sigma^2)$ với mật độ $f_Y(y)$. Theo quy tắc đổi biến, hàm mật độ của $X$ là:
+\[
+    f_X(x) = f_Y\big(x^{(\lambda)}\big)\cdot \left|\frac{dy}{dx}\right|
+    = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x^{(\lambda)}-\mu)^2}{2\sigma^2}\right) x^{\lambda-1}.
+\]
+Với mẫu gồm $n$ quan sát độc lập $x_1, \ldots, x_n > 0$, hàm log-hợp lý của $(\lambda, \mu, \sigma^2)$ là:
+\[
+    \ell(\lambda, \mu, \sigma^2) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{j=1}^n \big(x_j^{(\lambda)} - \mu\big)^2 + (\lambda - 1)\sum_{j=1}^n \ln x_j.
+\]
+Với mỗi $\lambda$ cố định, ước lượng hợp lý cực đại của $\mu$ và $\sigma^2$ lần lượt là:
+\begin{equation}\label{eq:ch7-xbarlam}
+    \hat{\mu}(\lambda) = \overline{x^{(\lambda)}} = \frac{1}{n}\sum_{j=1}^n x_j^{(\lambda)}, \qquad
+    \hat{\sigma}^2(\lambda) = \frac{1}{n}\sum_{j=1}^n \big(x_j^{(\lambda)} - \overline{x^{(\lambda)}}\big)^2.
+\end{equation}
+Thay $\hat{\mu}(\lambda)$ và $\hat{\sigma}^2(\lambda)$ vào $\ell(\lambda, \mu, \sigma^2)$ và bỏ qua hằng số $-\frac{n}{2}\ln(2\pi) - \frac{n}{2}$ không phụ thuộc vào $\lambda$, ta thu được hàm log-hợp lý thu gọn theo $\lambda$ \cite{JW}:
+\begin{equation}\label{eq:ch7-ell1d}
+    \ell(\lambda) = -\frac{n}{2}\ln\left[\frac{1}{n}\sum_{j=1}^n \big(x_j^{(\lambda)} - \overline{x^{(\lambda)}}\big)^2\right] + (\lambda - 1)\sum_{j=1}^n \ln x_j.
+\end{equation}
+Tham số $\hat{\lambda}$ tối ưu được chọn sao cho $\ell(\lambda)$ đạt cực đại. Tính chất tiệm cận mẫu lớn của ước lượng $\hat{\lambda}$ đưa phân phối về gần chuẩn được phân tích chi tiết trong \cite{HernandezJohnson}.
+
+\subsection{Cực tiểu hóa phương sai}
+
+Thay vì tối ưu trực tiếp \eqref{eq:ch7-ell1d}, ta có thể chuẩn hóa dữ liệu qua \textbf{trung bình nhân} $G = \left(\prod_{i=1}^n x_i\right)^{1/n}$ để tạo biến mới:
+\begin{equation}\label{eq:ch7-ylam}
+    y_j^{(\lambda)} = \frac{x_j^\lambda - 1}{\lambda G^{\lambda-1}} = \frac{x_j^{(\lambda)}}{G^{\lambda-1}}, \qquad j = 1, \ldots, n.
+\end{equation}
+Vì $G^{\lambda-1}$ không phụ thuộc vào chỉ số $j$, phương sai mẫu của $y^{(\lambda)}$ liên hệ với $\hat{\sigma}^2(\lambda)$ qua $\hat{\sigma}_y^2(\lambda) = \frac{\hat{\sigma}^2(\lambda)}{G^{2(\lambda-1)}}$, tức là $\ln \hat{\sigma}^2(\lambda) = \ln \hat{\sigma}_y^2(\lambda) + 2(\lambda-1)\ln G$. Nhận thấy $\sum_{j=1}^n \ln x_j = n \ln G$, thay vào \eqref{eq:ch7-ell1d} chia cho $n$ cho:
+\begin{align*}
+    \frac{\ell(\lambda)}{n} &= -\frac{1}{2}\ln\hat{\sigma}^2(\lambda) + (\lambda-1)\ln G \\
+    &= -\frac{1}{2}\Big[\ln\hat{\sigma}_y^2(\lambda) + 2(\lambda-1)\ln G\Big] + (\lambda-1)\ln G
+    = -\frac{1}{2}\ln\hat{\sigma}_y^2(\lambda).
+\end{align*}
+Do số hạng Jacobian $(\lambda-1)\ln G$ triệt tiêu hoàn toàn, việc cực đại hóa $\ell(\lambda)$ tương đương với cực tiểu hóa phương sai mẫu $\hat{\sigma}_y^2(\lambda)$ của biến chuẩn hóa \eqref{eq:ch7-ylam}.
+
+% =========================================================
+\section{Biến đổi quan sát nhiều biến}
+\label{sec:ch7-boxcoxnd}
+
+Với bộ dữ liệu $p$ chiều gồm $n$ quan sát dương $\mathbf{x}_j = [x_{j1}, x_{j2}, \ldots, x_{jp}]'$ ($x_{jk} > 0$, $j = 1, \ldots, n$, $k = 1, \ldots, p$), ta cần chọn một bộ số mũ $\boldsymbol{\lambda} = [\lambda_1, \lambda_2, \ldots, \lambda_p]'$ tương ứng với $p$ biến đo lường để đưa dữ liệu về gần phân phối chuẩn nhiều chiều hơn \cites[Sec.~4.8]{JW}{AndrewsGW}.
+
+\subsection{Biến đổi độc lập từng biến}
+
+Cách tiếp cận thứ nhất là áp dụng riêng phép biến đổi Box--Cox một biến (Định nghĩa~\ref{def:ch7-boxcox}) cho từng thành phần. Gọi $x_{1k}, x_{2k}, \ldots, x_{nk}$ là $n$ quan sát của biến thứ $k$ ($k = 1, \ldots, p$). Với mỗi $k$, số mũ $\hat{\lambda}_k$ được chọn sao cho cực đại hóa hàm log-hợp lý một chiều:
+\begin{equation}\label{eq:ch7-ellk}
+    \ell_k(\lambda_k) = -\frac{n}{2}\ln\left[\frac{1}{n}\sum_{j=1}^n \big(x_{jk}^{(\lambda_k)} - \overline{x_k^{(\lambda_k)}}\big)^2\right] + (\lambda_k - 1)\sum_{j=1}^n \ln x_{jk},
+\end{equation}
+trong đó $\overline{x_k^{(\lambda_k)}}$ là trung bình mẫu của biến thứ $k$ sau khi biến đổi:
+\begin{equation}\label{eq:ch7-xkbar}
+    \overline{x_k^{(\lambda_k)}} = \frac{1}{n}\sum_{j=1}^n x_{jk}^{(\lambda_k)} = \frac{1}{n}\sum_{j=1}^n \left(\frac{x_{jk}^{\lambda_k} - 1}{\lambda_k}\right) \qquad (\lambda_k \neq 0),
+\end{equation}
+và được thay bằng $\frac{1}{n}\sum_{j=1}^n \ln x_{jk}$ khi $\lambda_k = 0$. Tập hợp các nghiệm tối ưu riêng lẻ $\hat{\boldsymbol{\lambda}} = [\hat{\lambda}_1, \hat{\lambda}_2, \ldots, \hat{\lambda}_p]'$, vector quan sát thứ $j$ sau biến đổi có dạng:
+\[
+    \mathbf{x}_j^{(\hat{\boldsymbol{\lambda}})} =
+    \begin{bmatrix}
+        x_{j1}^{(\hat{\lambda}_1)} \\[2pt]
+        x_{j2}^{(\hat{\lambda}_2)} \\
+        \vdots \\
+        x_{jp}^{(\hat{\lambda}_p)}
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        (x_{j1}^{\hat{\lambda}_1} - 1)/\hat{\lambda}_1 \\[2pt]
+        (x_{j2}^{\hat{\lambda}_2} - 1)/\hat{\lambda}_2 \\
+        \vdots \\
+        (x_{jp}^{\hat{\lambda}_p} - 1)/\hat{\lambda}_p
+    \end{bmatrix}, \qquad j = 1, \ldots, n
+\]
+(với thành phần thứ $k$ hiểu là $\ln x_{jk}$ nếu $\hat{\lambda}_k = 0$). Về bản chất, cách làm này tương đương với việc cực đại hóa riêng từng hàm hợp lý một chiều theo $(\lambda_k, \mu_k, \sigma_{kk})$ dưới giả định tồn tại $\lambda_k$ sao cho các quan sát của biến thứ $k$ có phân phối chuẩn, tức là đưa từng phân phối biên về gần chuẩn \cite[Sec.~4.8]{JW}.
+
+\subsection{Biến đổi đồng thời nhiều biến}
+
+Mặc dù các phân phối biên chuẩn chưa đủ để bảo đảm phân phối đồng thời là chuẩn nhiều chiều (xem Chú ý~\ref{rem:ch1-bien}), trong nhiều ứng dụng thực tế phương pháp biến đổi từng biên ở trên thường đã cho kết quả đủ tốt. Nếu kiểm tra cho thấy phân phối đồng thời vẫn còn lệch đáng kể, ta có thể lấy bộ $\hat{\lambda}_1, \ldots, \hat{\lambda}_p$ vừa tìm được làm giá trị khởi tạo rồi lặp để xác định \textbf{đồng thời} vector số mũ $\boldsymbol{\lambda} = [\lambda_1, \lambda_2, \ldots, \lambda_p]'$ cực đại hóa hàm log-hợp lý nhiều biến \cites[Sec.~4.8]{JW}{AndrewsGW}:
+\begin{align}
+    \ell(\lambda_1, \ldots, \lambda_p)
+    &= -\frac{n}{2}\ln|\mathbf{S}(\boldsymbol{\lambda})| + (\lambda_1 - 1)\sum_{j=1}^n \ln x_{j1} + \cdots + (\lambda_p - 1)\sum_{j=1}^n \ln x_{jp} \nonumber \\
+    &= -\frac{n}{2}\ln|\mathbf{S}(\boldsymbol{\lambda})| + \sum_{k=1}^p (\lambda_k - 1)\sum_{j=1}^n \ln x_{jk}, \label{eq:ch7-ellmulti}
+\end{align}
+trong đó $\mathbf{S}(\boldsymbol{\lambda})$ là ma trận hiệp phương sai mẫu tính từ $n$ vector quan sát sau biến đổi:
+\[
+    \mathbf{x}_j^{(\boldsymbol{\lambda})} =
+    \begin{bmatrix}
+        x_{j1}^{(\lambda_1)} \\[2pt]
+        x_{j2}^{(\lambda_2)} \\
+        \vdots \\
+        x_{jp}^{(\lambda_p)}
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        (x_{j1}^{\lambda_1} - 1)/\lambda_1 \\[2pt]
+        (x_{j2}^{\lambda_2} - 1)/\lambda_2 \\
+        \vdots \\
+        (x_{jp}^{\lambda_p} - 1)/\lambda_p
+    \end{bmatrix}, \qquad j = 1, \ldots, n
+\]
+(thay bằng $\ln x_{jk}$ khi $\lambda_k = 0$). Việc cực đại hóa \eqref{eq:ch7-ellmulti} tương đương với cực đại hóa hàm hợp lý chuẩn nhiều chiều theo $(\boldsymbol{\lambda}, \boldsymbol{\mu}, \boldsymbol{\Sigma})$ và có xét trực tiếp cấu trúc tương quan giữa các biến thông qua định thức $|\mathbf{S}(\boldsymbol{\lambda})|$. Tuy nhiên, bài toán tối ưu trên không gian $p$ chiều khó hơn đáng kể so với tối ưu từng hàm \eqref{eq:ch7-ellk}, trong khi kết quả thu được hiếm khi tốt hơn rõ rệt so với biến đổi độc lập từng biến \cite[Sec.~4.8]{JW}.
+
+\begin{remark}[Kiểm tra sau biến đổi và lựa chọn số mũ thực hành {\cite[Sec.~4.8]{JW}}]\label{rem:ch7-check}
+Phép biến đổi thu được từ cực đại hóa $\ell(\lambda)$ ở \eqref{eq:ch7-ell1d}, $\ell_k(\lambda_k)$ ở \eqref{eq:ch7-ellk} hay $\ell(\boldsymbol{\lambda})$ ở \eqref{eq:ch7-ellmulti} thường cải thiện độ xấp xỉ chuẩn, nhưng không bảo đảm rằng dữ liệu sau biến đổi chắc chắn tuân theo phân phối chuẩn. Do đó, sau khi biến đổi, luôn cần kiểm tra lại bằng đồ thị Q-Q (cho từng biến) và đồ thị Chi bình phương (cho phân phối đồng thời). Ngoài ra, khi các giá trị đơn giản và dễ diễn giải như $\lambda = 0$ (logarit), $\lambda = 0.25$ (căn bậc bốn) hay $\lambda = 0.5$ (căn bậc hai) nằm gần nghiệm tối ưu $\hat{\lambda}$, chúng thường được ưu tiên sử dụng trong thực hành.
+\end{remark}
+
+% =========================================================
+\begin{baitap}{4.30 \cite[Exercise~4.30]{JW}}\label{bt:430}
+
+Xét dữ liệu về $n = 10$ chiếc ô tô đã qua sử dụng trong Bài tập~4.26 \cite[Exercise~4.26]{JW}, gồm tuổi xe $x_1$ (năm) và giá bán $x_2$ (nghìn USD) như Bảng~\ref{tab:ch7-cars}:
+\begin{enumerate}[label=(\alph*)]
+    \item\label{bt:430a} Xác định phép biến đổi lũy thừa $\hat{\lambda}_1$ làm cho $x_1$ xấp xỉ chuẩn và dựng đồ thị Q-Q của dữ liệu sau biến đổi.
+    \item\label{bt:430b} Xác định phép biến đổi lũy thừa $\hat{\lambda}_2$ làm cho $x_2$ xấp xỉ chuẩn và dựng đồ thị Q-Q của dữ liệu sau biến đổi.
+    \item Xác định bộ phép biến đổi đồng thời $\hat{\boldsymbol{\lambda}} = [\hat{\lambda}_1, \hat{\lambda}_2]'$ theo \eqref{eq:ch7-ellmulti} để dữ liệu xấp xỉ chuẩn hai chiều và so sánh với kết quả câu~\ref{bt:430a} và \ref{bt:430b}.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Dữ liệu tuổi xe $x_1$ (năm) và giá bán $x_2$ (nghìn USD) của $10$ ô tô đã qua sử dụng.}
+\label{tab:ch7-cars}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+$x_1$ (năm) & 1 & 2 & 3 & 3 & 4 & 5 & 6 & 8 & 9 & 11 \\
+$x_2$ (nghìn USD) & 18.95 & 19.00 & 17.95 & 15.54 & 14.00 & 12.95 & 8.94 & 7.49 & 6.00 & 3.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Lời giải.}
+\begin{enumerate}[label=(\alph*)]
+    \item Cực đại hóa hàm $\ell_1(\lambda_1)$ theo \eqref{eq:ch7-ellk} cho biến tuổi xe $X_1$, ta chọn $\hat{\lambda}_1 = 0.38$. Tính giá trị biến đổi $y_j = (x_{j1}^{0.38} - 1)/0.38$ và phân vị chuẩn tắc lý thuyết $q_{(j)} = \Phi^{-1}((j-0.5)/10)$ để dựng đồ thị Q-Q (Hình~\ref{fig:ch7-430q1}). Các điểm nằm sát đường thẳng, cho thấy dữ liệu $X_1$ sau biến đổi đã về gần phân phối chuẩn.
+
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.48\textwidth]{bai430_qq_lambda1.png}
+        \caption{Đồ thị Q-Q của biến tuổi xe $X_1$ sau biến đổi với $\lambda_1 = 0.38$.}
+        \label{fig:ch7-430q1}
+    \end{figure}
+
+    \item Tương tự, cực đại hóa $\ell_2(\lambda_2)$ cho biến giá bán $X_2$ thu được $\hat{\lambda}_2 = 1.25$. Bảng~\ref{tab:ch7-430q2} liệt kê tọa độ Q-Q $(q_{(j)}, y_{(j)})$ và Hình~\ref{fig:ch7-430q2} biểu diễn đồ thị Q-Q tương ứng. Các điểm bám khá sát đường thẳng tham chiếu, chứng tỏ phân phối biên của $X_2$ sau biến đổi phù hợp với giả thiết chuẩn.
+
+    \begin{table}[htbp]
+    \centering
+    \caption{Tọa độ các điểm trên đồ thị Q-Q của biến giá bán $X_2$ sau biến đổi ($\lambda_2 = 1.25$).}
+    \label{tab:ch7-430q2}
+    \small
+    \begin{tabular}{crr@{\qquad}crr}
+    \toprule
+    \rowcolor{fami!8} Điểm & $q_{(j)}$ & $y_{(j)}$ & Điểm & $q_{(j)}$ & $y_{(j)}$ \\
+    \midrule
+    A & $-1.64$ & $3.71$  & F & $0.13$ & $20.40$ \\
+    B & $-1.04$ & $6.71$  & G & $0.39$ & $23.25$ \\
+    C & $-0.67$ & $9.07$  & H & $0.67$ & $27.83$ \\
+    D & $-0.39$ & $11.46$ & I & $1.04$ & $29.77$ \\
+    E & $-0.13$ & $18.49$ & J & $1.64$ & $29.87$ \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.48\textwidth]{bai430_qq_lambda2.png}
+        \caption{Đồ thị Q-Q của biến giá bán $X_2$ sau biến đổi với $\lambda_2 = 1.25$.}
+        \label{fig:ch7-430q2}
+    \end{figure}
+
+    \item Cực đại hóa hàm hợp lý nhiều biến \eqref{eq:ch7-ellmulti} thu được cặp số mũ đồng thời $\hat{\boldsymbol{\lambda}} = [\hat{\lambda}_1, \hat{\lambda}_2]' \approx [0.22,\; 1.28]'$. Với cặp biến đổi này, vector trung bình mẫu, ma trận hiệp phương sai mẫu và ma trận nghịch đảo của dữ liệu biến đổi lần lượt là:
+    \begin{align*}
+        \overline{\mathbf{y}} &= \begin{bmatrix} 1.3873 \\ 24.1533 \end{bmatrix}, \qquad
+        \mathbf{S} = \begin{bmatrix} 0.0471 & -2.6620 \\ -2.6620 & 163.2642 \end{bmatrix}, \\
+        \mathbf{S}^{-1} &\approx \begin{bmatrix} 272.9933 & 4.4511 \\ 4.4511 & 0.0787 \end{bmatrix}.
+    \end{align*}
+    Tính $d_i^2 = (\mathbf{y}_i - \overline{\mathbf{y}})'\mathbf{S}^{-1}(\mathbf{y}_i - \overline{\mathbf{y}})$, sắp xếp tăng dần và đối chiếu phân vị $\chi_2^2$ tại $p_{(i)} = (i-0.5)/10$ (Bảng~\ref{tab:ch7-430chi2}, Hình~\ref{fig:ch7-430chi2}). Các điểm nằm gần đường $y = x$, và cặp đồng thời $[0.22,\; 1.28]'$ chỉ sai khác nhẹ so với cặp biên $[0.38,\; 1.25]'$.
+
+    \begin{table}[htbp]
+    \centering
+    \caption{Khoảng cách $d_{(i)}^2$ và phân vị $\chi_2^2$ cho dữ liệu sau biến đổi đồng thời ($\hat{\boldsymbol{\lambda}} \approx [0.22,\; 1.28]'$).}
+    \label{tab:ch7-430chi2}
+    \small
+    \begin{tabular}{ccc@{\qquad}ccc}
+    \toprule
+    \rowcolor{fami!8} $i$ & $d_{(i)}^2$ & $q_{c,2}(p_{(i)})$ & $i$ & $d_{(i)}^2$ & $q_{c,2}(p_{(i)})$ \\
+    \midrule
+    1 & $0.1321$ & $0.1026$ & 6  & $1.3461$ & $1.5970$ \\
+    2 & $0.2808$ & $0.3250$ & 7  & $1.7273$ & $2.0996$ \\
+    3 & $0.5377$ & $0.5754$ & 8  & $2.1081$ & $2.7726$ \\
+    4 & $0.8477$ & $0.8616$ & 9  & $3.4532$ & $3.7942$ \\
+    5 & $1.0368$ & $1.1957$ & 10 & $6.5301$ & $5.9915$ \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.58\textwidth]{bai430_chi2_joint.png}
+        \caption{Đồ thị Chi bình phương của cặp biến đổi đồng thời $\hat{\boldsymbol{\lambda}} \approx [0.22,\; 1.28]'$.}
+        \label{fig:ch7-430chi2}
+    \end{figure}
+\end{enumerate}
+
+\end{baitap}
+
+% =========================================================
+\begin{baitap}{4.40 (b)--(d): Biến đổi Box--Cox dữ liệu vườn quốc gia \cite[Exercise~4.40]{JW}}\label{bt:440bcd}
+
+Tiếp nối phần (a) ở Chương~\ref{ch:6} (dữ liệu Bảng~\ref{tab:ch6-parks}) đối với $15$ vườn quốc gia ($x_1$: diện tích, $x_2$: lượt khách), ta thực hiện các phép biến đổi lũy thừa Box--Cox để đưa dữ liệu về gần phân phối chuẩn.
+
+\begin{enumerate}[label=(\alph*), start=2]
+    \item \textbf{Biến đổi cho $x_1$ (diện tích):} Do $x_1$ lệch phải (hệ số bất đối xứng mẫu $\approx 1.32$), ta cần $\lambda_1 < 1$. Cực đại hóa $\ell_1(\lambda_1)$ theo \eqref{eq:ch7-ellk} trên lưới giá trị (Bảng~\ref{tab:ch7-ell12}) cho $\hat{\lambda}_1 \approx 0.1949$ ($\ell_1(\hat{\lambda}_1) \approx -88.0563$). Chọn làm tròn $\lambda_1 = 0.25$. Kiểm định bằng hệ số $r_Q$ \eqref{eq:ch5-rQ} (so với giá trị tới hạn tại $n = 15$ \cite[Table~4.2]{JW}) cho thấy trước biến đổi $r_Q = 0.9039 < 0.9389$ (bác bỏ chuẩn ở mức $5\%$); sau biến đổi $r_Q = 0.9910 > 0.9503$ (không bác bỏ giả thiết chuẩn ở mức $5\%$ và $10\%$). Hình~\ref{fig:ch7-440x1} minh họa đường cong $\ell_1(\lambda_1)$ và đồ thị Q-Q của $x_1^{(0.25)}$.
+
+    \item \textbf{Biến đổi cho $x_2$ (lượt khách):} Biến $x_2$ lệch phải mạnh (hệ số bất đối xứng $\approx 2.22$). Cực đại hóa $\ell_2(\lambda_2)$ cho $\hat{\lambda}_2 \approx -0.3457$ ($\ell_2(\hat{\lambda}_2) \approx -3.8374$); chọn làm tròn $\lambda_2 = -0.25$. Hệ số $r_Q$ tăng từ $0.8408$ (bác bỏ chuẩn ở mức $1\%$) lên $0.9672 > 0.9503$ (không bác bỏ giả thiết chuẩn ở mức $5\%$ và $10\%$). Đồ thị minh họa được trình bày ở Hình~\ref{fig:ch7-440x2}.
+
+    \begin{table}[htbp]
+    \centering
+    \caption{Giá trị $\ell_1(\lambda_1)$ và $\ell_2(\lambda_2)$ tại một số mốc $\lambda$ cho dữ liệu $15$ vườn quốc gia.}
+    \label{tab:ch7-ell12}
+    \small
+    \begin{tabular}{rrr@{\qquad}rrr}
+    \toprule
+    \rowcolor{fami!8} $\lambda$ & $\ell_1(\lambda)$ & $\ell_2(\lambda)$ & $\lambda$ & $\ell_1(\lambda)$ & $\ell_2(\lambda)$ \\
+    \midrule
+    $-1.00$ & $-116.1734$ & $-4.8855$ & $0.20$ & $-88.0568$ & $-4.7898$ \\
+    $-0.60$ & $-101.2848$ & $-4.0117$ & $0.30$ & $-88.2504$ & --- \\
+    $-0.40$ & $-95.4846$  & $-3.8457$ & $0.40$ & $-88.7671$ & $-5.6722$ \\
+    $-0.30$ & ---         & $-3.8434$ & $0.70$ & $-91.8712$ & --- \\
+    $-0.20$ & $-91.2551$  & $-3.9001$ & $1.00$ & $-96.6669$ & $-10.1238$ \\
+    $0.00$  & $-88.7990$  & $-4.2057$ & $1.20$ & $-100.5174$ & $-12.1543$ \\
+    $0.10$  & $-88.2270$  & ---       & $1.50$ & $-107.0044$ & $-15.6146$ \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \begin{figure}[htbp]
+        \centering
+        \begin{subfigure}[t]{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{bai440_ell1.pdf}
+            \caption{Hàm $\ell_1(\lambda_1)$, cực đại tại $\hat{\lambda}_1 \approx 0.1949$}
+        \end{subfigure}\hfill
+        \begin{subfigure}[t]{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{bai440_qq1.pdf}
+            \caption{Đồ thị Q-Q của $x_1^{(0.25)}$ ($r_Q = 0.9910$)}
+        \end{subfigure}
+        \caption{Kết quả biến đổi Box--Cox cho biến diện tích $x_1$.}
+        \label{fig:ch7-440x1}
+    \end{figure}
+
+    \begin{figure}[htbp]
+        \centering
+        \begin{subfigure}[t]{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{bai440_ell2.pdf}
+            \caption{Hàm $\ell_2(\lambda_2)$, cực đại tại $\hat{\lambda}_2 \approx -0.3457$}
+        \end{subfigure}\hfill
+        \begin{subfigure}[t]{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{bai440_qq2.pdf}
+            \caption{Đồ thị Q-Q của $x_2^{(-0.25)}$ ($r_Q = 0.9672$)}
+        \end{subfigure}
+        \caption{Kết quả biến đổi Box--Cox cho biến lượt khách $x_2$.}
+        \label{fig:ch7-440x2}
+    \end{figure}
+
+    \item \textbf{Biến đổi đồng thời cho chuẩn hai chiều:} Cực đại hóa $\ell(\lambda_1, \lambda_2)$ theo \eqref{eq:ch7-ellmulti} trên lưới quanh cặp tối ưu biên (Bảng~\ref{tab:ch7-440grid}) cho nghiệm số $(\hat{\lambda}_1, \hat{\lambda}_2) \approx (0.1738,\; -0.3410)$ với $\ell(\hat{\lambda}_1, \hat{\lambda}_2) \approx -90.4805$. Kết quả này rất gần cặp tối ưu riêng từng biến $(0.1949,\; -0.3457)$, cho phép chọn cặp làm tròn chung $(\lambda_1, \lambda_2) = (0.25,\; -0.25)$. Trên Hình~\ref{fig:ch7-440joint}(b), dữ liệu sau biến đổi đối xứng hơn và có dạng elip rõ hơn; hai điểm Great Smoky và Everglades nằm gần tâm hơn, phù hợp hơn với phân phối chuẩn hai chiều.
+
+    \begin{table}[htbp]
+    \centering
+    \caption{Giá trị $\ell(\lambda_1, \lambda_2)$ trên lưới quanh điểm cực đại.}
+    \label{tab:ch7-440grid}
+    \small
+    \begin{tabular}{r@{\qquad}rrrrrr}
+    \toprule
+    \rowcolor{fami!8} $\lambda_1 \backslash \lambda_2$ & $-0.60$ & $-0.50$ & $-0.40$ & $-0.30$ & $-0.20$ & $-0.10$ \\
+    \midrule
+    $-0.10$ & $-92.34$ & $-92.22$ & $-92.15$ & $-92.14$ & $-92.19$ & $-92.32$ \\
+    $0.00$  & $-91.34$ & $-91.21$ & $-91.14$ & $-91.13$ & $-91.19$ & $-91.31$ \\
+    $0.10$  & $-90.80$ & $-90.67$ & $-90.60$ & $-90.60$ & $-90.66$ & $-90.78$ \\
+    $0.20$  & $-90.69$ & $-90.57$ & $-90.50$ & $-90.50$ & $-90.56$ & $-90.69$ \\
+    $0.30$  & $-90.97$ & $-90.86$ & $-90.79$ & $-90.79$ & $-90.85$ & $-90.98$ \\
+    $0.40$  & $-91.59$ & $-91.48$ & $-91.42$ & $-91.42$ & $-91.48$ & $-91.62$ \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \begin{figure}[htbp]
+        \centering
+        \begin{subfigure}[t]{0.46\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{bai440_contour.pdf}
+            \caption{Đường mức của $\ell(\lambda_1, \lambda_2)$}
+        \end{subfigure}\hfill
+        \begin{subfigure}[t]{0.50\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{bai440_after.pdf}
+            \caption{Dữ liệu trước và sau biến đổi $(0.25, -0.25)$}
+        \end{subfigure}
+        \caption{Tối ưu đồng thời $(\lambda_1, \lambda_2)$ và hiệu quả biến đổi trên dữ liệu $15$ vườn quốc gia.}
+        \label{fig:ch7-440joint}
+    \end{figure}
+\end{enumerate}
+
+\end{baitap}
+
+\end{document}

@@ -1,0 +1,181 @@
+\documentclass[../Main.tex]{subfiles}
+\begin{document}
+
+% =========================================================
+\section{Đặt vấn đề}
+\label{sec:ch4-datvande}
+
+Theo các kết quả phân phối mẫu chính xác cho tổng thể chuẩn nhiều chiều $N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ \cites[Sec.~4.4]{JW}[Sec.~3.3]{Anderson} (xem Mệnh đề~\ref{prop:ch3-main}), với mọi cỡ mẫu $n$ ta có:
+\begin{itemize}
+    \item $\overline{\mathbf{X}} \sim N_p\left(\boldsymbol{\mu}, \frac{1}{n}\boldsymbol{\Sigma}\right)$;
+    \item $(n-1)\mathbf{S} \sim W_{n-1}(\cdot \mid \boldsymbol{\Sigma})$;
+    \item $\overline{\mathbf{X}}$ và $\mathbf{S}$ độc lập với nhau.
+\end{itemize}
+Các kết quả này phụ thuộc chặt chẽ vào giả thiết chuẩn.
+
+Trong thực tế, khi tổng thể không tuân theo phân phối chuẩn, ta vẫn có thể mô tả hành vi của $\overline{\mathbf{X}}$ và $\mathbf{S}$ khi cỡ mẫu $n$ đủ lớn, miễn là tổng thể có vector kỳ vọng $\boldsymbol{\mu}$ và ma trận hiệp phương sai $\boldsymbol{\Sigma}$ hữu hạn. Cụ thể, Luật số lớn cho biết $\overline{\mathbf{X}}$ và $\mathbf{S}$ hội tụ về tham số tổng thể, còn Định lý giới hạn trung tâm cho biết phân phối xấp xỉ của $\overline{\mathbf{X}}$ quanh $\boldsymbol{\mu}$ \cite[Sec.~4.5]{JW}.
+
+% =========================================================
+\section{\texorpdfstring{Luật số lớn và sự hội tụ của $\overline{\mathbf{X}}$, $\mathbf{S}$}{Luật số lớn và sự hội tụ của Xbar, S}}
+\label{sec:ch4-lln}
+
+\begin{ketqua}{12}\label{res:4.12}
+(\cites[Result~4.12]{JW}[Theorem~5.1.1]{Hogg}[Sec.~8.2]{Ross}) Cho $Y_1, Y_2, \ldots, Y_n$ là các biến ngẫu nhiên độc lập, cùng phân phối, có kỳ vọng $E(Y_i) = \mu$. Khi đó trung bình mẫu $\overline{Y} = \frac{1}{n}\sum_{i=1}^n Y_i$ hội tụ theo xác suất đến $\mu$ khi $n \to \infty$; nghĩa là với mọi $\varepsilon > 0$:
+\[
+    P\big(-\varepsilon < \overline{Y} - \mu < \varepsilon\big) \to 1 \qquad (n \to \infty).
+\]
+\end{ketqua}
+
+Để chứng minh Kết quả~\ref{res:4.12} (với giả thiết thêm phương sai $V(Y_i) = \sigma^2 < \infty$), ta sử dụng công cụ sau (trường hợp chỉ giả thiết kỳ vọng hữu hạn là hệ quả của luật mạnh số lớn \cite{Hogg}):
+
+\begin{theorem}[Bất đẳng thức Chebyshev, {\normalfont\cites[Theorem~1.10.3]{Hogg}[Sec.~8.2]{Ross}}]\label{thm:ch4-chebyshev}
+Nếu biến ngẫu nhiên $Y$ có kỳ vọng $\mu$ và phương sai $\sigma^2$ hữu hạn thì với mọi $\varepsilon > 0$:
+\[
+    P\big(|Y - \mu| \ge \varepsilon\big) \le \frac{\sigma^2}{\varepsilon^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Vì các biến $Y_1, \ldots, Y_n$ độc lập, cùng kỳ vọng $\mu$ và phương sai $\sigma^2$ hữu hạn, ta có:
+\[
+    E(\overline{Y}) = \mu, \qquad V(\overline{Y}) = \frac{\sigma^2}{n}.
+\]
+Áp dụng Định lý~\ref{thm:ch4-chebyshev} (bất đẳng thức Chebyshev) cho $\overline{Y}$:
+\[
+    P\big(|\overline{Y} - \mu| \ge \varepsilon\big) \le \frac{V(\overline{Y})}{\varepsilon^2} = \frac{\sigma^2}{n\varepsilon^2}.
+\]
+Cho $n \to \infty$, vế phải tiến về $0$, do đó:
+\[
+    P\big(-\varepsilon < \overline{Y} - \mu < \varepsilon\big) = 1 - P\big(|\overline{Y} - \mu| \ge \varepsilon\big) \to 1.\qedhere
+\]
+\end{proof}
+
+Áp dụng Kết quả~\ref{res:4.12} cho từng thành phần của vector ngẫu nhiên, ta thu được hai kết quả hội tụ sau (ký hiệu $\xrightarrow{P}$ chỉ sự hội tụ theo xác suất):
+
+\begin{proposition}[Luật số lớn nhiều chiều]\label{prop:ch4-lln}
+(\cites[Sec.~4.5]{JW}[Sec.~5.1]{Hogg}) Nếu $\mathbf{X}_1, \ldots, \mathbf{X}_n$ là mẫu ngẫu nhiên từ một tổng thể bất kỳ có kỳ vọng $\boldsymbol{\mu}$ hữu hạn, thì:
+\begin{equation}\label{eq:ch4-XbarP}
+    \overline{\mathbf{X}} \xrightarrow{P} \boldsymbol{\mu}.
+\end{equation}
+Nếu thêm ma trận hiệp phương sai $\boldsymbol{\Sigma}$ hữu hạn, thì từng phần tử $s_{ik}$ hội tụ theo xác suất đến $\sigma_{ik}$, do đó:
+\begin{equation}\label{eq:ch4-SP}
+    \mathbf{S} \xrightarrow{P} \boldsymbol{\Sigma} \qquad \text{và} \qquad \mathbf{S}_n = \frac{n-1}{n}\mathbf{S} \xrightarrow{P} \boldsymbol{\Sigma}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Với \eqref{eq:ch4-XbarP}, áp dụng Kết quả~\ref{res:4.12} cho từng thành phần thứ $i$ ($X_{1i}, \ldots, X_{ni}$) suy ra $\overline{X}_i \xrightarrow{P} \mu_i$ với mọi $i = 1, \ldots, p$. Một vector hội tụ theo xác suất khi và chỉ khi từng thành phần của nó hội tụ theo xác suất \cite{Hogg}, nên $\overline{\mathbf{X}} \xrightarrow{P} \boldsymbol{\mu}$.
+
+Với \eqref{eq:ch4-SP}, cố định chỉ số $(i,k)$ và đặt $a_j = X_{ji} - \mu_i$, $b_j = X_{jk} - \mu_k$, khi đó $\overline{a} = \overline{X}_i - \mu_i$ và $\overline{b} = \overline{X}_k - \mu_k$. Biến đổi tử số của $s_{ik}$:
+\[
+    (n-1)s_{ik} = \sum_{j=1}^n (a_j - \overline{a})(b_j - \overline{b}) = \sum_{j=1}^n a_j b_j - n\overline{a}\overline{b}.
+\]
+Chia hai vế cho $n-1$, ta viết lại:
+\[
+    s_{ik} = \frac{n}{n-1}\left[\frac{1}{n}\sum_{j=1}^n Y_j - (\overline{X}_i - \mu_i)(\overline{X}_k - \mu_k)\right], \qquad Y_j = (X_{ji}-\mu_i)(X_{jk}-\mu_k).
+\]
+Các biến $Y_j$ độc lập, cùng phân phối với $E(Y_j) = \Cov(X_{ji}, X_{jk}) = \sigma_{ik}$ hữu hạn (vì $|Y_j| \le \frac{1}{2}[(X_{ji}-\mu_i)^2 + (X_{jk}-\mu_k)^2]$ và $\boldsymbol{\Sigma}$ hữu hạn). Theo Kết quả~\ref{res:4.12}, $\frac{1}{n}\sum_{j=1}^n Y_j \xrightarrow{P} \sigma_{ik}$. Mặt khác, theo \eqref{eq:ch4-XbarP} và tính chất hội tụ theo xác suất, $(\overline{X}_i - \mu_i)(\overline{X}_k - \mu_k) \xrightarrow{P} 0$. Vì $\frac{n}{n-1} \to 1$, suy ra $s_{ik} \xrightarrow{P} \sigma_{ik}$ với mọi $i, k$, tức $\mathbf{S} \xrightarrow{P} \boldsymbol{\Sigma}$ và $\mathbf{S}_n \xrightarrow{P} \boldsymbol{\Sigma}$.
+\end{proof}
+
+% =========================================================
+\section{Định lý giới hạn trung tâm nhiều chiều và xấp xỉ mẫu lớn}
+\label{sec:ch4-clt}
+
+Luật số lớn cho biết $\overline{\mathbf{X}}$ tiến về $\boldsymbol{\mu}$, nhưng chưa mô tả $\overline{\mathbf{X}}$ dao động quanh $\boldsymbol{\mu}$ theo phân phối nào để tính xác suất, lập miền tin cậy hay kiểm định giả thuyết. Trước hết, ta nhắc lại trường hợp một chiều:
+
+\begin{theorem}[Định lý giới hạn trung tâm một chiều, {\normalfont\cites[Theorem~5.3.1]{Hogg}[Sec.~8.3]{Ross}}]\label{thm:ch4-clt1d}
+Nếu $Y_1, \ldots, Y_n$ độc lập, cùng phân phối, có kỳ vọng $\mu$ và phương sai $\sigma^2 > 0$ hữu hạn thì:
+\[
+    \frac{\sqrt{n}(\overline{Y} - \mu)}{\sigma} \xrightarrow{d} N(0, 1).
+\]
+Nói cách khác, với $n$ đủ lớn thì $\overline{Y}$ có phân phối xấp xỉ $N(\mu, \sigma^2/n)$.
+\end{theorem}
+
+Kết quả sau mở rộng định lý này cho vector ngẫu nhiên, trong đó ma trận hiệp phương sai $\boldsymbol{\Sigma}$ thay thế cho phương sai $\sigma^2$.
+
+\begin{ketqua}{13}\label{res:4.13}
+(\cites[Result~4.13]{JW}[Sec.~5.4]{Hogg}[Sec.~2.6]{Anderson}) Cho $\mathbf{X}_1, \ldots, \mathbf{X}_n$ là mẫu ngẫu nhiên độc lập từ một tổng thể bất kỳ (liên tục hoặc rời rạc, không nhất thiết chuẩn) có vector kỳ vọng $\boldsymbol{\mu}$ và ma trận hiệp phương sai $\boldsymbol{\Sigma}$ hữu hạn. Khi $n$ lớn so với $p$:
+\[
+    \sqrt{n}(\overline{\mathbf{X}} - \boldsymbol{\mu}) \text{ có phân phối xấp xỉ } N_p(\mathbf{0}, \boldsymbol{\Sigma}),
+\]
+hay tương đương, $\overline{\mathbf{X}}$ có phân phối xấp xỉ $N_p\left(\boldsymbol{\mu}, \frac{1}{n}\boldsymbol{\Sigma}\right)$.
+\end{ketqua}
+
+Từ Kết quả~\ref{res:4.13} và Kết quả~\ref{res:4.7}\ref{res:4.7a}, dạng toàn phương của $\overline{\mathbf{X}}$ trong mẫu lớn ($n \gg p$) có phân phối xấp xỉ Chi bình phương ở cả hai trường hợp \cites{JW}[Theorem~5.4.5]{Hogg}:
+\begin{enumerate}
+    \item \textit{Khi đã biết $\boldsymbol{\Sigma}$ ($|\boldsymbol{\Sigma}| > 0$):} dạng toàn phương chuẩn hóa có phân phối xấp xỉ $\chi_p^2$:
+    \[
+        n(\overline{\mathbf{X}} - \boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu}) \text{ có phân phối xấp xỉ } \chi_p^2.
+    \]
+    \item \textit{Khi chưa biết $\boldsymbol{\Sigma}$:} thay $\boldsymbol{\Sigma}$ bằng ước lượng mẫu $\mathbf{S}$. Do $\mathbf{S} \xrightarrow{P} \boldsymbol{\Sigma}$ theo \eqref{eq:ch4-SP}, phép thay thế này bảo toàn phân phối giới hạn khi cỡ mẫu hiệu dụng $n - p$ đủ lớn, tạo cơ sở cho các kiểm định giả thuyết và miền tin cậy mẫu lớn về $\boldsymbol{\mu}$:
+    \begin{equation}\label{eq:ch4-T2approx}
+        n(\overline{\mathbf{X}} - \boldsymbol{\mu})'\mathbf{S}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu}) \text{ có phân phối xấp xỉ } \chi_p^2.
+    \end{equation}
+\end{enumerate}
+
+\begin{example}[Mô phỏng thời gian phục vụ hai khâu]\label{ex:ch4-mophong}
+Xét một yêu cầu đi qua hai khâu nối tiếp với thời gian phục vụ $U_1, U_2$ (phút) độc lập, cùng tuân theo phân phối mũ có kỳ vọng $1$ \cite[Sec.~5.5]{Ross}. Ghi lại vector $\mathbf{X} = (U_1,\; U_1+U_2)'$, khi đó:
+\[
+    \boldsymbol{\mu} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}, \qquad
+    \boldsymbol{\Sigma} = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}.
+\]
+Với mỗi cỡ mẫu $n \in \{10, 30, 100, 500, 2000\}$, ta sử dụng phương pháp mô phỏng Monte Carlo \cite[Sec.~4.8]{Hogg} với $20\,000$ mẫu độc lập và ước lượng các tỷ lệ:
+\begin{enumerate}[label=(\roman*)]
+    \item $P\big(\max_i |\overline{X}_i - \mu_i| \ge 0.1\big)$;
+    \item $P\big(\max_{i,k} |s_{ik} - \sigma_{ik}| \ge 0.25\big)$;
+    \item $P\big(n(\overline{\mathbf{X}}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\overline{\mathbf{X}}-\boldsymbol{\mu}) > \chi_2^2(0.05) = 5.9915\big)$;
+    \item $P\big(n(\overline{\mathbf{X}}-\boldsymbol{\mu})'\mathbf{S}^{-1}(\overline{\mathbf{X}}-\boldsymbol{\mu}) > 5.9915\big)$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Tỷ lệ thực nghiệm qua $20\,000$ mẫu mô phỏng từ phân phối mũ hai chiều.}
+\label{tab:ch4-mophong}
+\small
+\begin{tabular}{rcccc}
+\toprule
+\rowcolor{fami!8} $n$ & (i) $\overline{\mathbf{X}}$ xa $\boldsymbol{\mu}$ & (ii) $\mathbf{S}$ xa $\boldsymbol{\Sigma}$ & (iii) biết $\boldsymbol{\Sigma}$ & (iv) dùng $\mathbf{S}$ \\
+\midrule
+10   & 0.9403 & 0.9700 & 0.0517 & 0.2160 \\
+30   & 0.8391 & 0.9024 & 0.0515 & 0.1176 \\
+100  & 0.5797 & 0.7033 & 0.0503 & 0.0711 \\
+500  & 0.1241 & 0.2280 & 0.0488 & 0.0556 \\
+2000 & 0.0011 & 0.0121 & 0.0500 & 0.0518 \\
+\midrule
+Giới hạn & 0 & 0 & 0.05 & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả ở Bảng~\ref{tab:ch4-mophong} cho thấy:
+\begin{itemize}
+    \item Hai cột (i) và (ii) đều giảm dần về $0$ khi $n$ tăng, phù hợp với \eqref{eq:ch4-XbarP} và \eqref{eq:ch4-SP}.
+    \item Cột (iii) xấp xỉ $0.05$ ngay từ cỡ mẫu nhỏ: khi đã biết $\boldsymbol{\Sigma}$, xấp xỉ $\chi_2^2$ ổn định khá sớm.
+    \item Cột (iv) sai lệch lớn khỏi $0.05$ khi $n$ nhỏ ($0.2160$ tại $n=10$; $0.1176$ tại $n=30$) và chỉ tiệm cận $0.05$ khi $n$ đạt vài trăm. Điều này minh họa trực tiếp yêu cầu $n - p$ phải đủ lớn trong \eqref{eq:ch4-T2approx} khi thay $\boldsymbol{\Sigma}$ bằng $\mathbf{S}$.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{dammay_CLT.pdf}
+    \caption{Mô phỏng $2000$ giá trị $\sqrt{n}(\overline{\mathbf{X}}-\boldsymbol{\mu})$ tại $n=10$ và $n=500$.}
+    \label{fig:ch4-clt}
+\end{figure}
+\end{example}
+
+% =========================================================
+\begin{baitap}{4.21 (d) \cite[Exercise~4.21]{JW}}\label{bt:421d}
+
+Tiếp tục câu~\ref{bt:421a}--\ref{bt:421c} của Bài tập~\ref{bt:421abc}: cho $\mathbf{X}_1, \ldots, \mathbf{X}_{60}$ là mẫu ngẫu nhiên cỡ $n=60$ từ phân phối chuẩn bốn chiều $N_4(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ với $|\boldsymbol{\Sigma}| > 0$. Hãy xác định phân phối xấp xỉ của:
+\[
+    60(\overline{\mathbf{X}} - \boldsymbol{\mu})'\mathbf{S}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu}).
+\]
+
+\noindent\textbf{Lời giải.} Với $n = 60$ và $p = 4$, các quan sát độc lập, ma trận $\boldsymbol{\Sigma}$ hữu hạn và không suy biến, đồng thời cỡ mẫu hiệu dụng $n - p = 56$ tương đối lớn. Khác với câu~\ref{bt:421c} khi $\boldsymbol{\Sigma}$ đã biết (cho phân phối $\chi_4^2$ chính xác), ở đây $\boldsymbol{\Sigma}$ được thay bằng ước lượng mẫu $\mathbf{S}$. Áp dụng kết quả mẫu lớn \eqref{eq:ch4-T2approx}, đại lượng $60(\overline{\mathbf{X}} - \boldsymbol{\mu})'\mathbf{S}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu})$ có phân phối xấp xỉ $\chi_4^2$.
+
+\begin{remark}
+Do tổng thể trong bài này thực sự có phân phối chuẩn $N_4(\boldsymbol{\mu}, \boldsymbol{\Sigma})$, phân phối chính xác \cites[Ch.~5]{JW}[Ch.~5]{Anderson} của $60(\overline{\mathbf{X}} - \boldsymbol{\mu})'\mathbf{S}^{-1}(\overline{\mathbf{X}} - \boldsymbol{\mu})$ là $\frac{59 \cdot 4}{56}F_{4,56}$. Tại mức ý nghĩa $5\%$, giá trị tới hạn chính xác $\frac{59 \cdot 4}{56}F_{4,56}(0.05) \approx 10.69$ lớn hơn giá trị tới hạn xấp xỉ $\chi_4^2(0.05) \approx 9.49$; nếu dùng ngưỡng $\chi_4^2(0.05)$ thì mức ý nghĩa thực tế là khoảng $7.5\%$ thay vì $5\%$.
+\end{remark}
+
+\end{baitap}
+
+\end{document}

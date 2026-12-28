@@ -1,0 +1,40 @@
+# LaTeX auxiliary and build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.idx
+*.ilg
+*.ind
+
+# Standalone compiled subfile PDFs & temporary preview folders
+Bia.pdf
+Chapters/*.pdf
+build/
+latest/
+render/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
